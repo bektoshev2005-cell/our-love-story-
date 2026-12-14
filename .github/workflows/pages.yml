@@ -15,7 +15,7 @@ permissions:
   id-token: write
 
 concurrency:
-  group: github-pages
+  group: github-pages-release-v2
   cancel-in-progress: true
 
 jobs:
