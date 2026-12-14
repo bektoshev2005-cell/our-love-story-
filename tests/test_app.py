@@ -10,6 +10,7 @@ def test_home_shows_name_welcome_quiz_and_invitation_stages():
         assert section in response.text
     assert "audioHost" in response.text
     assert "musicRetry" in response.text
+    assert response.text.index('id="musicRetry"') > response.text.index('id="quizScreen"')
     assert "musicWidget" not in response.text
     assert "Ha, albatta!" not in response.text
 
