@@ -1,71 +1,28 @@
 <!doctype html>
 <html lang="uz">
 <head>
-  <meta charset="UTF-8">
-  <meta name="viewport" content="width=device-width, initial-scale=1">
-  <meta name="theme-color" content="#fff4f7">
-  <meta name="description" content="Samimiy savollardan iborat kichik Our Love Story viktorinasi.">
-  <title>{{ app_name }} — kichik bir syurpriz</title>
-  <link rel="preconnect" href="https://fonts.googleapis.com">
-  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-  <link href="https://fonts.googleapis.com/css2?family=DM+Sans:wght@400;500;600;700&family=Playfair+Display:wght@600;700&display=swap" rel="stylesheet">
-  <link rel="stylesheet" href="{{ url_for('static', path='css/style.css') }}">
-  <script src="{{ url_for('static', path='js/quiz.js') }}" defer></script>
+<meta charset="UTF-8"><meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="theme-color" content="#fff1f5"><title>Love Quiz ❤️</title>
+<link rel="stylesheet" href="/static/style.css">
 </head>
 <body>
-  <div class="ambient ambient-one" aria-hidden="true"></div>
-  <div class="ambient ambient-two" aria-hidden="true"></div>
-  <div class="sparkle sparkle-one" aria-hidden="true">✦</div>
-  <div class="sparkle sparkle-two" aria-hidden="true">♡</div>
-  <main class="shell">
-    <header class="brand" aria-label="Our Love Story">
-      <span class="brand-mark">♥</span>
-      <span>{{ app_name }}</span>
-    </header>
-    <section class="quiz-card" aria-labelledby="page-title">
-      <div class="card-topline"><span class="topline-dot"></span> A LITTLE MOMENT FOR YOU</div>
-      <div class="hero-heart" aria-hidden="true"><span>♡</span></div>
-      <h1 id="page-title">Bir nechta savolim bor...</h1>
-      <p class="lead">Shoshilmang, kayfiyatingizga qarab javob bering. Bu kichik syurpriz faqat siz uchun. 💗</p>
-      <form id="quizForm" novalidate>
-        <div class="name-field">
-          <label for="personName">Ismingiz</label>
-          <input id="personName" name="name" type="text" minlength="2" maxlength="60" autocomplete="name" placeholder="Ismingizni yozing" required>
-        </div>
-        <div class="progress-meta">
-          <span id="stepLabel">1 / 6</span>
-          <span id="progressCaption">Kichik qadamlar</span>
-        </div>
-        <div class="progress-track" role="progressbar" aria-label="Test jarayoni" aria-valuemin="0" aria-valuemax="6" aria-valuenow="1" id="progressTrack">
-          <div id="progressBar"></div>
-        </div>
-        <div id="questionArea" class="question-area" aria-live="polite">
-          <div class="loading-state"><span class="loader"></span><span>Savollar tayyorlanmoqda...</span></div>
-        </div>
-        <div class="honeypot" aria-hidden="true">
-          <label for="website">Website</label>
-          <input id="website" name="website" type="text" tabindex="-1" autocomplete="off">
-        </div>
-        <label class="consent-row" for="privacyConsent">
-          <input id="privacyConsent" type="checkbox" required>
-          <span>Javoblarim administratorning Telegram chatiga yuborilishiga roziman. Maxfiy ma’lumotlarni kiritmayman.</span>
-        </label>
-        <p id="errorMessage" class="error-message" role="alert"></p>
-        <div class="actions" id="actions">
-          <button type="button" id="backButton" class="button button-quiet" disabled>← Orqaga</button>
-          <button type="button" id="nextButton" class="button button-primary" disabled>Keyingi <span>→</span></button>
-          <button type="submit" id="sendButton" class="button button-primary is-hidden" disabled>Javoblarni yuborish <span>♥</span></button>
-        </div>
-      </form>
-      <div class="privacy-note">
-        <span class="lock-icon">♢</span>
-        <span>Javoblar roziligingiz bilan loyiha administratorining Telegram chatiga yuboriladi.</span>
-      </div>
-    </section>
-    <footer class="site-footer">
-      <span>Made with <span class="footer-heart">♥</span></span>
-      <span>Project by {{ owner_name }}</span>
-    </footer>
-  </main>
-</body>
-</html>
+<main class="page">
+ <div class="floating-hearts" aria-hidden="true">♥　♡　♥　♡　♥</div>
+ <section class="card">
+  <div class="heart">♡</div><p class="eyebrow">A LITTLE SURPRISE</p>
+  <h1>Bir nechta savolim bor…</h1>
+  <p class="intro">Savollarga o‘zingiz istagandek javob bering. ❤️</p>
+  <form id="quizForm" novalidate>
+   <label for="personName">Ismingiz</label>
+   <input id="personName" name="personName" maxlength="80" placeholder="Ismingizni yozing" autocomplete="name" required>
+   <div class="progress-row"><span id="stepLabel">1 / 4</span><div class="track"><div id="progressBar"></div></div></div>
+   <div id="questionArea"><h2 id="questionText"></h2><div id="answerOptions" class="options"></div></div>
+   <p id="errorMessage" class="error" role="alert" aria-live="polite"></p>
+   <div class="actions"><button type="button" id="backButton" class="secondary" disabled>Orqaga</button>
+   <button type="button" id="nextButton" class="primary">Keyingi →</button>
+   <button type="submit" id="sendButton" class="primary hidden">Javoblarni yubor ❤️</button></div>
+  </form>
+  <p class="privacy">Javoblaringiz loyiha egasining Telegram botiga yuboriladi.</p>
+ </section><p class="footer">Made with ♥</p>
+</main><script src="/static/script.js" defer></script>
+</body></html>
