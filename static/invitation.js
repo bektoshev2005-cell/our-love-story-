@@ -1,6 +1,6 @@
 (() => {
 "use strict";
-const API_BASE_URL="https://otabek-private-invitation.onrender.com";
+const API_BASE_URL=""; // Frontend and API are served by the same Render web service.
 const SONG_ID="aLTGgqrSoKk", $=id=>document.getElementById(id);
 const ids=["pinScreen","welcomeScreen","envelopeScreen","letterScreen","questionScreen","reviewScreen","doneScreen"];
 const bars=Array.from($("progress").querySelectorAll("span"));
