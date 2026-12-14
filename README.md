@@ -1,102 +1,45 @@
-# Our Love Story 💗
+# Love Quiz ❤️
 
-A romantic Uzbek-language quiz built with Python, FastAPI, HTML, CSS, JavaScript, and the Telegram Bot API.
+The original Uzbek Love Quiz project, carefully rebuilt while preserving the original four questions, their answer choices, the four-step flow, the romantic design, and Telegram `/start` connection.
 
-**Project owner / maintainer:** Otabek Bektoshev  
-**GitHub:** [@bektoshev2005-cell](https://github.com/bektoshev2005-cell)  
-**Version:** 2.0.0
+## Original quiz content
 
-> The first prototype was supplied by a collaborator and permission to use and modify it was granted. This repository contains a substantially rebuilt implementation. Original authorship is not erased by changing project details. See [COPYRIGHT.md](COPYRIGHT.md) for the attribution notice.
+1. **Bugun kayfiyatingiz qanday? 😊** — Ajoyib / Yaxshi / Oddiy / Biroz charchaganman
+2. **Qanday sovg‘a sizni ko‘proq xursand qiladi? 🎁** — Gul / Shirinlik / Kutilmagan syurpriz / Samimiy maktub
+3. **Bo‘sh vaqtingizni qanday o‘tkazishni yoqtirasiz?** — Sayr qilish / Film ko‘rish / Suhbatlashish / Kitob o‘qish
+4. **Yana shunday savollarga javob berishni xohlaysizmi? ❤️** — Albatta! / Ha, qiziqarli ekan / Keyinroq
 
-## Features
-
-- Responsive romantic quiz interface for desktop and mobile.
-- Four questions preserved from the supplied prototype.
-- Back/next navigation and progress indicator.
-- Server-side validation of submitted answers.
-- Explicit consent before answers are sent to Telegram when using the FastAPI server.
-- Telegram credentials kept in server-side environment variables.
-- Basic per-IP rate limiting and a honeypot field.
-- Static GitHub Pages version in `docs/` (answers can be shared manually).
-- Health-check endpoint, Dockerfile, Render configuration, and GitHub Actions tests.
-
-## Live website (GitHub Pages)
-
-After enabling Pages in **Settings → Pages**, select **Deploy from a branch**, branch `main`, folder `/docs`, then Save. The public website URL is:
-
-https://bektoshev2005-cell.github.io/our-love-story-/
-
-The GitHub Pages version is static. It does not run the Python backend or automatically send quiz responses to the Telegram administrator. The Telegram share button opens Telegram's share dialog so the visitor can choose a recipient. For automatic delivery to the administrator, deploy the FastAPI backend separately and configure its environment secrets.
-
-## Project structure
-
-```text
-app/                  # FastAPI backend
-static/               # Server-rendered frontend assets
-templates/            # Jinja HTML template
-docs/                 # Static GitHub Pages website
-scripts/              # Setup helpers
-tests/                # API tests
-.github/workflows/    # CI tests
-```
-
-## Run locally (Windows)
+## Run on Windows
 
 1. Install Python 3.11 or newer.
-2. Open the project folder in VS Code or a terminal.
-3. Create a virtual environment and install dependencies:
+2. Copy `.env.example` to `.env`.
+3. Add a fresh Telegram bot token to `BOT_TOKEN`.
+4. Set `ADMIN_CHAT_ID` to your private Telegram chat ID (recommended). If empty, the first chat that sends `/start` after the server starts is used as the recipient.
+5. Open PowerShell or VS Code terminal in this folder and run:
 
    ```powershell
    py -m venv .venv
    .\.venv\Scripts\Activate.ps1
    python -m pip install -r requirements.txt
+   python -m uvicorn app:app --host 0.0.0.0 --port 8000
    ```
 
-4. Copy `.env.example` to `.env` and fill in your Telegram settings:
+6. Open `http://127.0.0.1:8000`.
+7. Open the bot in Telegram and send `/start`.
+8. Complete the quiz. All four answers are delivered to the configured Telegram chat.
 
-   ```dotenv
-   BOT_TOKEN=your_bot_token_from_BotFather
-   ADMIN_CHAT_ID=your_private_chat_id
-   ENVIRONMENT=development
-   APP_NAME=Our Love Story
-   ```
+## Hosting
 
-5. Run the application:
+This is a **Python + FastAPI web app**, not just a static GitHub Pages site. It must run on a Python-capable hosting service for Telegram delivery to work. Set `BOT_TOKEN` and `ADMIN_CHAT_ID` as private hosting environment variables. Never commit `.env` or put the bot token in frontend JavaScript.
 
-   ```powershell
-   python -m uvicorn app.main:app --reload
-   ```
-
-6. Open http://127.0.0.1:8000.
-
-## Telegram configuration
-
-- Create a bot with [@BotFather](https://t.me/BotFather).
-- Put the bot token in your local `.env` file or hosting provider's secret environment settings.
-- Set `ADMIN_CHAT_ID` to the private chat that should receive submissions.
-- Never commit the real `.env` file or expose the bot token in frontend code.
-
-The helper `python -m scripts.get_chat_id` can print the chat ID after you send `/start` to the bot. Stop the web server first. The helper refuses to interfere with an active Telegram webhook.
+A `Dockerfile` and `render.yaml` are included. Hosting may require a paid plan depending on the provider and current resource limits.
 
 ## API
 
-| Method | Endpoint | Purpose |
-|---|---|---|
-| GET | `/api/questions` | Return questions and allowed answers |
-| POST | `/api/answers` | Validate and send a consented submission to Telegram |
-| GET | `/api/health` | Health check |
+- `GET /` — quiz webpage
+- `GET /api/health` — health check
+- `POST /api/answers` — forwards answers to Telegram
 
-## Tests
+## Attribution
 
-```bash
-python -m pip install -r requirements.txt
-python -m pytest -q
-```
-
-## Backend deployment
-
-A Dockerfile and `render.yaml` are included. Configure `BOT_TOKEN`, `ADMIN_CHAT_ID`, and `ENVIRONMENT=production` as deployment secrets/environment variables before launching.
-
-## Rights and attribution
-
-Otabek Bektoshev is the project owner and maintainer of this rebuilt repository. The initial prototype was provided with permission for use and modification. Exclusive economic rights are not claimed as transferred by this repository notice; any transfer must be documented separately in a valid written agreement with the relevant rights holder(s). No public software license is granted by this repository notice.
+The initial files were supplied by a collaborator with permission to use and modify them. Otabek Bektoshev is identified as maintainer of this rebuilt version. This notice does not claim an exclusive economic-rights transfer has already taken place; any such transfer must be documented in a written agreement signed by the actual rights holder(s).
