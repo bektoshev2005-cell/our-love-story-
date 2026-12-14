@@ -1,11 +1,10 @@
-# Copyright and attribution notice
+# Copyright and attribution
 
-**Project:** Our Love Story  
-**Project owner / maintainer:** Otabek Bektoshev  
-**Repository:** [bektoshev2005-cell/our-love-story-](https://github.com/bektoshev2005-cell/our-love-story-)
+**Project:** Love Quiz  
+**Maintainer of this rebuilt version:** Otabek Bektoshev
 
-The current codebase is a substantially rebuilt version of an initial Love Quiz prototype supplied by a collaborator. The collaborator's prototype was provided for use and modification with permission, as represented by the project owner. The original author's personal authorship and name rights are not removed by editing this repository.
+The original archive `love_quiz_project.zip` was supplied by a collaborator. The collaborator has stated that permission was given to use and modify the project. This repository preserves the original four questions, answer choices, main page copy, and quiz-to-Telegram workflow while improving the implementation and deployment configuration.
 
-Otabek Bektoshev is identified as the project owner and maintainer and is responsible for this rebuilt project. This notice is not, by itself, evidence that the collaborator has assigned exclusive economic rights. Any such assignment must be completed in a separate written agreement signed by the relevant rights holder(s) and the recipient.
+Changing a name or adding a maintainer does not by itself transfer copyright or exclusive economic rights. No exclusive rights transfer is asserted by this notice. If the collaborator intends to assign transferable economic rights, both parties should sign a separate written agreement that identifies the work and the rights being assigned. The original author's personal moral rights are not erased by this repository.
 
-No public software license is granted by this notice. Third-party libraries remain subject to their own licenses and terms.
+No public software license is granted by this notice. Third-party dependencies remain subject to their own licenses.
