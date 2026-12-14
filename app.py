@@ -1,10 +1,9 @@
-"""Single-service invitation website and private Telegram report API."""
+"""Single-host invitation site with protected Telegram report delivery."""
 import hashlib
 import hmac
 import os
 import time
 from contextlib import asynccontextmanager
-from datetime import datetime
 from pathlib import Path
 
 import httpx
@@ -19,13 +18,9 @@ from pydantic import BaseModel, Field, field_validator
 BASE_DIR = Path(__file__).resolve().parent
 load_dotenv(BASE_DIR / ".env")
 BOT_TOKEN = os.getenv("BOT_TOKEN", "").strip()
-INVITE_PIN = os.getenv("INVITE_PIN", "").strip()
 ADMIN_CHAT_ID = os.getenv("ADMIN_CHAT_ID", "1958732682").strip()
 TELEGRAM_API = f"https://api.telegram.org/bot{BOT_TOKEN}" if BOT_TOKEN else ""
-
-
-class UnlockRequest(BaseModel):
-    pin: str = Field(min_length=4, max_length=4)
+submission_log: dict[str, list[float]] = {}
 
 
 class InvitationSubmission(BaseModel):
@@ -54,7 +49,7 @@ async def lifespan(application: FastAPI):
     await application.state.telegram_client.aclose()
 
 
-app = FastAPI(title="Private Invitation", version="3.0.0", lifespan=lifespan)
+app = FastAPI(title="Private Invitation", version="3.1.0", lifespan=lifespan)
 app.add_middleware(
     CORSMiddleware,
     allow_origins=["https://bektoshev2005-cell.github.io", "http://localhost:8000"],
@@ -76,14 +71,13 @@ async def health():
         "ok": True,
         "telegram_configured": bool(BOT_TOKEN),
         "recipient_configured": bool(ADMIN_CHAT_ID),
-        "pin_configured": len(INVITE_PIN) == 4 and INVITE_PIN.isdigit(),
     }
 
 
 def sign_session_token(timestamp: int | None = None) -> str:
     ts = int(timestamp or time.time())
     signature = hmac.new(
-        BOT_TOKEN.encode(), f"invite:{ts}".encode(), hashlib.sha256
+        BOT_TOKEN.encode(), f"invitation-session:{ts}".encode(), hashlib.sha256
     ).hexdigest()
     return f"{ts}.{signature}"
 
@@ -103,19 +97,17 @@ def valid_session_token(token: str) -> bool:
     return hmac.compare_digest(signature, expected)
 
 
-@app.post("/api/unlock")
-async def unlock(data: UnlockRequest):
-    if not BOT_TOKEN or len(INVITE_PIN) != 4 or not INVITE_PIN.isdigit():
-        raise HTTPException(status_code=503, detail="Taklifnoma serverda hali sozlanmagan.")
-    if not hmac.compare_digest(data.pin, INVITE_PIN):
-        raise HTTPException(status_code=401, detail="Kod noto‘g‘ri. Yana bir urinib ko‘r.")
+@app.post("/api/session")
+async def create_session():
+    if not BOT_TOKEN:
+        raise HTTPException(status_code=503, detail="Taklifnoma serveri hali sozlanmagan.")
     return {"ok": True, "session_token": sign_session_token()}
 
 
 def make_report(data: InvitationSubmission) -> str:
     labels = [
         "Taklifga javob",
-        "Uchrashuv uslubi",
+        "Yoqtirgan uchrashuv turi",
         "Uchrashuv rejasi",
         "Qo‘shimcha fikr",
     ]
@@ -125,17 +117,29 @@ def make_report(data: InvitationSubmission) -> str:
         f"🕰 Yuborilgan vaqt: {data.submitted_at or 'Qayd etilmadi'}",
         "",
     ]
-    rows.extend(f"{i}. {labels[i-1]}: {answer}" for i, answer in enumerate(data.answers, 1))
-    rows.extend([
-        "",
-        "📅 UCHRASHUV",
-        f"🗓 Sana: {data.meeting_date}",
-        f"🕒 Vaqt: {data.meeting_time}",
-        f"📍 Joy: {data.meeting_place}",
-        "",
-        "♡ Taklifnoma orqali yuborildi.",
-    ])
+    rows.extend(
+        f"{i}. {labels[i - 1]}: {answer}"
+        for i, answer in enumerate(data.answers, 1)
+    )
+    rows.extend(
+        [
+            "",
+            "📅 UCHRASHUV",
+            f"🗓 Sana: {data.meeting_date}",
+            f"🕒 Vaqt: {data.meeting_time}",
+            f"📍 Joy: {data.meeting_place}",
+            "",
+            "♡ Taklifnoma orqali yuborildi.",
+        ]
+    )
     return "\n".join(rows)
+
+
+def requester_key(request: Request) -> str:
+    forwarded = request.headers.get("x-forwarded-for", "").split(",")
+    if forwarded and forwarded[0].strip():
+        return forwarded[0].strip()[:80]
+    return request.client.host if request.client else "unknown"
 
 
 @app.post("/api/answers")
@@ -145,12 +149,18 @@ async def submit_answers(data: InvitationSubmission, request: Request):
     authorization = request.headers.get("authorization", "")
     token = authorization[7:].strip() if authorization.lower().startswith("bearer ") else ""
     if not valid_session_token(token):
-        raise HTTPException(status_code=401, detail="Avval taklifnomani maxfiy kod bilan ochish kerak.")
-    report = make_report(data)
+        raise HTTPException(status_code=401, detail="Sahifani yangilab, qayta urinib ko‘r.")
+    key = requester_key(request)
+    now = time.time()
+    recent = [stamp for stamp in submission_log.get(key, []) if now - stamp < 900]
+    if len(recent) >= 5:
+        raise HTTPException(status_code=429, detail="Juda ko‘p urinish. Keyinroq qayta urin.")
+    recent.append(now)
+    submission_log[key] = recent
     try:
         response = await request.app.state.telegram_client.post(
             f"{TELEGRAM_API}/sendMessage",
-            json={"chat_id": ADMIN_CHAT_ID, "text": report},
+            json={"chat_id": ADMIN_CHAT_ID, "text": make_report(data)},
         )
         response.raise_for_status()
         result = response.json()
@@ -160,6 +170,6 @@ async def submit_answers(data: InvitationSubmission, request: Request):
         print(f"Telegram delivery failed: {type(exc).__name__}")
         raise HTTPException(
             status_code=502,
-            detail="Telegramga yuborilmadi. Birozdan keyin qayta urinib ko‘r.",
+            detail="Xabar yuborilmadi. Internetni tekshirib, qayta urinib ko‘r.",
         ) from exc
     return {"ok": True, "message": "Telegramga yuborildi."}
