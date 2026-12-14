@@ -1,0 +1,65 @@
+<!doctype html>
+<html lang="uz">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width,initial-scale=1">
+  <meta name="theme-color" content="#fff5f8">
+  <meta name="description" content="Our Love Story — qalbdan chiqqan kichik savollar va samimiy javoblar.">
+  <title>Our Love Story 💗</title>
+  <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'%3E%3Ctext y='.9em' font-size='90'%3E%E2%99%A5%3C/text%3E%3C/svg%3E">
+  <link rel="stylesheet" href="./assets/style.css">
+  <script src="./assets/app.js" defer></script>
+</head>
+<body>
+  <div class="glow glow-a"></div><div class="glow glow-b"></div>
+  <div class="float-heart heart-a" aria-hidden="true">♡</div>
+  <div class="float-heart heart-b" aria-hidden="true">✧</div>
+  <main class="wrap">
+    <header class="top-brand"><span class="brand-heart">♥</span><span>OUR LOVE STORY</span></header>
+    <section class="card" id="mainCard">
+      <div class="eyebrow"><span></span> A LITTLE MOMENT FOR YOU <span></span></div>
+      <div class="hero-icon" aria-hidden="true">♡</div>
+      <h1>Bir nechta savolim bor...</h1>
+      <p class="intro">Shoshilmang. Har bir savolga ko‘nglingizga yaqin javobni tanlang. Bu kichik sahifa siz uchun tayyorlandi. 💗</p>
+
+      <section id="welcomeScreen">
+        <label class="field-label" for="personName">Ismingiz</label>
+        <input id="personName" class="name-input" type="text" maxlength="60" placeholder="Ismingizni yozing..." autocomplete="name">
+        <button id="startButton" class="primary full" type="button">Boshlash <span>♡</span></button>
+        <p class="small-note">Atigi 4 ta savol. Javob berish uchun bir necha daqiqa kifoya.</p>
+      </section>
+
+      <section id="quizScreen" class="hidden" aria-live="polite">
+        <div class="progress-info"><span id="stepLabel">1 / 4</span><span id="stepCaption">Kichik qadamlar</span></div>
+        <div class="progress-track"><div id="progressBar"></div></div>
+        <div class="question-block">
+          <div id="questionEmoji" class="question-emoji">🌷</div>
+          <h2 id="questionText"></h2>
+          <div id="answerOptions" class="options"></div>
+        </div>
+        <p id="errorMessage" class="error" role="alert"></p>
+        <div class="actions">
+          <button id="backButton" class="secondary" type="button">← Orqaga</button>
+          <button id="nextButton" class="primary" type="button">Keyingi <span>→</span></button>
+          <button id="finishButton" class="primary hidden" type="button">Yakunlash <span>♥</span></button>
+        </div>
+      </section>
+
+      <section id="resultScreen" class="hidden" aria-live="polite">
+        <div class="result-heart">💗</div>
+        <h2 class="result-title">Rahmat, <span id="resultName"></span>!</h2>
+        <p class="result-intro">Javoblaringiz tayyor. Ularni xohlagan insoningiz bilan ulashishingiz mumkin.</p>
+        <div id="answerSummary" class="summary"></div>
+        <div class="result-actions">
+          <button id="copyButton" class="secondary full" type="button">Javoblarni nusxalash</button>
+          <a id="telegramShare" class="primary full button-link" href="#" target="_blank" rel="noopener">Telegram orqali ulashish <span>↗</span></a>
+        </div>
+        <p id="copyStatus" class="copy-status" role="status"></p>
+      </section>
+
+      <div class="privacy"><span>♡</span> Sizning javoblaringiz ushbu brauzerda tayyorlanadi. Telegram tugmasi ularni o‘zingiz tanlagan chatga ulashadi.</div>
+    </section>
+    <footer class="footer"><span>Made with <b>♥</b></span><span>Project by Otabek Bektoshev</span></footer>
+  </main>
+</body>
+</html>
