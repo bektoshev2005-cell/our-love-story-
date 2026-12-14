@@ -50,15 +50,7 @@ class ClientMetadata(BaseModel):
 class AnswerData(BaseModel):
     name: str = Field(min_length=1, max_length=80)
     answers: list[str] = Field(min_length=11, max_length=11)
-    consent: bool
     metadata: ClientMetadata = Field(default_factory=ClientMetadata)
-
-    @field_validator("consent")
-    @classmethod
-    def require_consent(cls, value: bool) -> bool:
-        if value is not True:
-            raise ValueError("Texnik ma’lumotlarni yuborish uchun rozilik kerak.")
-        return value
 
     @field_validator("name")
     @classmethod
@@ -255,7 +247,6 @@ def build_telegram_report(data: AnswerData, visitor_ip: str, peer_ip: str) -> st
         f"🛜 Server ko‘rgan ulanish: {peer_ip}",
         f"🕓 Timezone: {meta.timezone}",
         f"🧾 User-Agent: {meta.user_agent or 'Berilmadi'}",
-        "✅ Texnik ma’lumotlarni yuborishga rozilik: ha",
         "━━━━━━━━━━━━━━━━━━━━",
         "☕ QAHVA BO‘YICHA JAVOBLAR:",
     ]
