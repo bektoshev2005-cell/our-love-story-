@@ -198,13 +198,9 @@ def format_duration(seconds: int) -> str:
     seconds = max(0, int(seconds))
     hours, remainder = divmod(seconds, 3600)
     minutes, seconds = divmod(remainder, 60)
-    parts = []
     if hours:
-        parts.append(f"{hours} soat")
-    if minutes or hours:
-        parts.append(f"{minutes} daqiqa")
-    parts.append(f"{seconds} soniya")
-    return " ".join(parts)
+        return f"{hours:02d} soat {minutes:02d} daqiqa {seconds:02d} soniya"
+    return f"{minutes:02d} daqiqa {seconds:02d} soniya"
 
 
 def format_local_time(value: str) -> str:
