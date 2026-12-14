@@ -29,17 +29,17 @@ def sample_payload():
     return {
         "name": "Sayyora",
         "answers": answers,
-        "consent": True,
         "metadata": sample_metadata(),
     }
 
 
-def test_home_shows_consent_and_technical_data_notice():
+def test_home_has_no_large_consent_box_but_shows_small_final_notice():
     with TestClient(app_module.app) as client:
         response = client.get("/")
     assert response.status_code == 200
-    assert 'id="privacyConsent"' in response.text
-    assert 'id="ipDisclosure"' in response.text
+    assert 'id="privacyConsent"' not in response.text
+    assert 'class="consent-box"' not in response.text
+    assert 'id="submissionNotice"' in response.text
     assert "musicRetry" in response.text
 
 
@@ -52,20 +52,13 @@ def test_public_script_contains_ten_questions_and_metadata_collection():
     assert 'videoId:"aLTGgqrSoKk"' in script
     assert "collectMetadata" in script
     assert "navigator.userAgentData" in script
+    assert "privacyConsent" not in script
     assert "TcXY8k3-ikI" not in script
 
 
 def test_answers_require_eleven_items():
     payload = sample_payload()
     payload["answers"] = ["one", "two", "three", "four"]
-    with TestClient(app_module.app) as client:
-        response = client.post("/api/answers", json=payload)
-    assert response.status_code == 422
-
-
-def test_api_rejects_missing_or_false_consent():
-    payload = sample_payload()
-    payload["consent"] = False
     with TestClient(app_module.app) as client:
         response = client.post("/api/answers", json=payload)
     assert response.status_code == 422
@@ -102,6 +95,7 @@ def test_report_formats_time_duration_and_visitor_details():
     assert "Samsung SM-S916N" in report
     assert "203.0.113.20" in report
     assert "Asia/Tashkent" in report
+    assert "rozilik" not in report.lower()
     assert "10. Kofe uchrashuvini qanday kelishib olganimiz ma’qul?" in report
 
 
