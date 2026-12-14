@@ -21,13 +21,6 @@
 <form id="nameForm" class="name-form"><label for="personName">Ismingiz</label>
 <input id="personName" name="name" type="text" maxlength="60" autocomplete="name" placeholder="Ismingizni yozing..." required>
 <p id="nameError" class="error-message" role="alert"></p>
-<div class="consent-box">
-  <label class="consent-line" for="privacyConsent">
-    <input id="privacyConsent" type="checkbox" required>
-    <span id="consentText"></span>
-  </label>
-  <p id="ipDisclosure" class="privacy-note"></p>
-</div>
 <button type="submit" class="button button-primary button-wide">Davom etish <span>♡</span></button></form>
 <p class="tiny-note">Shoshilmang — bu sahifa faqat siz uchun. ✨</p>
 </section>
@@ -55,6 +48,7 @@
 <button type="button" class="coffee-option" data-choice="Taklif yoqimli — biroz o‘ylab, keyin javob beraman 🌷">Taklif yoqimli — biroz o‘ylab, keyin javob beraman 🌷</button>
 </div>
 <p class="gentle-note">Shoshilish shart emas — sizga qulay javobning o‘zi yetarli. ♡</p>
+<p id="submissionNotice" class="submission-notice"></p>
 <p id="coffeeError" class="error-message" role="alert"></p>
 <div class="button-row"><button id="coffeeBackButton" type="button" class="button button-soft">← Savollarga qaytish</button><button id="sendButton" type="button" class="button button-primary" disabled>Javobni yuborish ♥</button></div>
 </section>
