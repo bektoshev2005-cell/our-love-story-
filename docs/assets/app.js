@@ -10,7 +10,7 @@
   const state = { index: 0, answers: Array(questions.length).fill("") };
   const $ = (id) => document.getElementById(id);
   const welcome = $("welcomeScreen"), quiz = $("quizScreen"), result = $("resultScreen");
-  const name = $("personName"), error = $("errorMessage");
+  const name = $("personName"), error = $("errorMessage"), welcomeError = $("welcomeError");
 
   function render() {
     const q = questions[state.index];
@@ -58,10 +58,10 @@
 
   $("startButton").addEventListener("click", () => {
     if (name.value.trim().length < 2) {
-      error.textContent = "Ismingizni kiriting (kamida 2 ta harf).";
+      welcomeError.textContent = "Ismingizni kiriting (kamida 2 ta harf).";
       name.focus(); return;
     }
-    welcome.classList.add("hidden"); quiz.classList.remove("hidden"); render();
+    welcomeError.textContent = ""; welcome.classList.add("hidden"); quiz.classList.remove("hidden"); render();
   });
   $("nextButton").addEventListener("click", () => {
     if (!validate()) return;
