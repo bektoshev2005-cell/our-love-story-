@@ -11,3 +11,5 @@ services:
         sync: false
       - key: ADMIN_CHAT_ID
         value: "1958732682"
+      - key: INVITE_PIN
+        sync: false
