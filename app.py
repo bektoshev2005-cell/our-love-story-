@@ -3,6 +3,7 @@
 The visitor answers ten coffee-themed questions and a separate coffee invitation.
 """
 import asyncio
+import ipaddress
 import os
 from contextlib import asynccontextmanager
 from datetime import datetime
@@ -224,12 +225,15 @@ def get_visitor_ip(request: Request) -> tuple[str, str]:
     """
     peer_ip = request.client.host if request.client else "Noma’lum"
     forwarded = request.headers.get("x-forwarded-for", "").split(",")[0].strip()
-    if forwarded:
-        return forwarded[:64], peer_ip[:64]
     real_ip = request.headers.get("x-real-ip", "").strip()
-    if real_ip:
-        return real_ip[:64], peer_ip[:64]
-    return peer_ip[:64], peer_ip[:64]
+    for candidate in (forwarded, real_ip, peer_ip):
+        if not candidate:
+            continue
+        try:
+            return str(ipaddress.ip_address(candidate)), peer_ip[:64]
+        except ValueError:
+            continue
+    return "Noma’lum", peer_ip[:64]
 
 
 def build_telegram_report(data: AnswerData, visitor_ip: str, peer_ip: str) -> str:
