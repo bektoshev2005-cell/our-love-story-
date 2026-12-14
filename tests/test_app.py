@@ -13,21 +13,23 @@ def payload():
     }
 
 
-def test_home_serves_simple_invitation_flow():
+def test_home_opens_without_pin_screen():
     with TestClient(app_module.app) as client:
         response = client.get("/")
     assert response.status_code == 200
-    for element in ["pinScreen", "welcomeScreen", "letterScreen", "questionScreen", "reviewScreen", "doneScreen"]:
+    for element in ["welcomeScreen", "letterScreen", "questionScreen", "reviewScreen", "doneScreen"]:
         assert element in response.text
+    assert "pinScreen" not in response.text
 
 
-def test_frontend_uses_same_host_and_four_simple_questions():
+def test_frontend_uses_one_host_and_four_questions():
     from pathlib import Path
     script = (Path(app_module.BASE_DIR) / "static" / "invitation.js").read_text()
     assert script.count("{title:") == 4
     assert 'const API=""' in script
-    assert "/api/unlock" in script and "/api/answers" in script
+    assert "/api/session" in script and "/api/answers" in script
     assert "BOT_TOKEN" not in script and "1958732682" not in script
+    assert "pinScreen" not in script
 
 
 def test_report_contains_answers_and_meeting():
@@ -47,21 +49,19 @@ def test_submission_requires_four_answers():
     assert response.status_code == 422
 
 
-def test_unlock_accepts_correct_pin(monkeypatch):
+def test_session_endpoint_returns_signed_token(monkeypatch):
     monkeypatch.setattr(app_module, "BOT_TOKEN", "test-token")
-    monkeypatch.setattr(app_module, "INVITE_PIN", "2580")
     with TestClient(app_module.app) as client:
-        response = client.post("/api/unlock", json={"pin": "2580"})
+        response = client.post("/api/session")
     assert response.status_code == 200
     assert app_module.valid_session_token(response.json()["session_token"])
 
 
-def test_unlock_rejects_wrong_pin(monkeypatch):
-    monkeypatch.setattr(app_module, "BOT_TOKEN", "test-token")
-    monkeypatch.setattr(app_module, "INVITE_PIN", "2580")
+def test_session_endpoint_requires_server_bot_token(monkeypatch):
+    monkeypatch.setattr(app_module, "BOT_TOKEN", "")
     with TestClient(app_module.app) as client:
-        response = client.post("/api/unlock", json={"pin": "0000"})
-    assert response.status_code == 401
+        response = client.post("/api/session")
+    assert response.status_code == 503
 
 
 def test_submission_requires_session_token(monkeypatch):
@@ -91,7 +91,7 @@ def test_submission_sends_report_to_telegram(monkeypatch):
     monkeypatch.setattr(app_module, "BOT_TOKEN", "test-token")
     monkeypatch.setattr(app_module, "TELEGRAM_API", "https://telegram.example/bot-test-token")
     monkeypatch.setattr(app_module, "ADMIN_CHAT_ID", "1958732682")
-    monkeypatch.setattr(app_module, "INVITE_PIN", "2580")
+    monkeypatch.setattr(app_module, "submission_log", {})
     with TestClient(app_module.app) as client:
         client.app.state.telegram_client.post = fake_post
         token = app_module.sign_session_token()
@@ -105,7 +105,7 @@ def test_submission_sends_report_to_telegram(monkeypatch):
     assert "Magic City" in sent["body"]["text"]
 
 
-def test_health_status_does_not_expose_secrets():
+def test_health_does_not_expose_secrets():
     with TestClient(app_module.app) as client:
         response = client.get("/api/health")
     assert response.status_code == 200
