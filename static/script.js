@@ -34,6 +34,9 @@ let youtubePlayer = null;
 let youtubeReady = false;
 let musicRequested = false;
 
+$("consentText").textContent = state.delivery === "backend"
+  ? "Javoblarim, qurilma/brauzer ma’lumotlari, vaqt ko‘rsatkichlari va IP manzilim yuborilishiga roziman."
+  : "Javoblarim, qurilma/brauzer ma’lumotlari va vaqt ko‘rsatkichlari yuborilishiga roziman.";
 $("ipDisclosure").textContent = state.delivery === "backend"
   ? "Ushbu versiyada IP manzilingiz server tomonidan ham qayd etiladi. Telefonning aniq modeli faqat brauzer taqdim etsa ko‘rsatiladi."
   : "Bu GitHub Pages statik sahifasi: qurilma va vaqt ma’lumotlari xabarga qo‘shiladi, lekin IP manzil bu sahifada olinmaydi. Telefon modeli brauzer taqdim etsa ko‘rsatiladi.";
