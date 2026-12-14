@@ -1,5 +1,5 @@
 """Private invitation service with Telegram reporting."""
-import ipaddress, os
+import hashlib, hmac, ipaddress, os, time
 from contextlib import asynccontextmanager
 from datetime import datetime
 from pathlib import Path
@@ -16,6 +16,7 @@ from pydantic import BaseModel, Field, field_validator
 BASE_DIR=Path(__file__).resolve().parent
 load_dotenv(BASE_DIR/".env")
 BOT_TOKEN=os.getenv("BOT_TOKEN","").strip()
+INVITE_PIN=os.getenv("INVITE_PIN","").strip()
 ADMIN_CHAT_ID=os.getenv("ADMIN_CHAT_ID","1958732682").strip()
 TELEGRAM_API=f"https://api.telegram.org/bot{BOT_TOKEN}" if BOT_TOKEN else ""
 PUBLIC_ORIGIN="https://bektoshev2005-cell.github.io"
@@ -34,6 +35,10 @@ class VisitMetadata(BaseModel):
     screen:str=Field(default="Noma'lum",max_length=80)
     timezone:str=Field(default="Noma'lum",max_length=80)
     user_agent:str=Field(default="",max_length=280)
+
+class UnlockRequest(BaseModel):
+    pin: str = Field(min_length=4,max_length=4)
+
 
 class InvitationSubmission(BaseModel):
     answers:list[str]=Field(min_length=10,max_length=10)
@@ -88,6 +93,63 @@ def client_ip(request:Request)->str:
         except ValueError:continue
     return "Aniqlanmadi"
 
+
+failed_unlocks: dict[str, tuple[int, float]] = {}
+
+
+def sign_session_token(timestamp: int | None = None) -> str:
+    ts = int(timestamp or time.time())
+    signature = hmac.new(
+        BOT_TOKEN.encode("utf-8"),
+        f"invite-session:{ts}".encode("utf-8"),
+        hashlib.sha256,
+    ).hexdigest()
+    return f"{ts}.{signature}"
+
+
+def valid_session_token(token: str) -> bool:
+    if not BOT_TOKEN or not token:
+        return False
+    try:
+        raw_ts, supplied_signature = token.split(".", 1)
+        ts = int(raw_ts)
+    except (ValueError, TypeError):
+        return False
+    if ts > int(time.time()) + 60 or int(time.time()) - ts > 6 * 60 * 60:
+        return False
+    expected = sign_session_token(ts).split(".", 1)[1]
+    return hmac.compare_digest(supplied_signature, expected)
+
+
+@app.post("/api/unlock")
+async def unlock_invitation(data: UnlockRequest, request: Request):
+    if not BOT_TOKEN or len(INVITE_PIN) != 4 or not INVITE_PIN.isdigit():
+        raise HTTPException(
+            status_code=503,
+            detail="Serverda BOT_TOKEN va 4 xonali INVITE_PIN sozlanmagan.",
+        )
+    visitor = client_ip(request)
+    now = time.monotonic()
+    attempts, blocked_until = failed_unlocks.get(visitor, (0, 0.0))
+    if now < blocked_until:
+        raise HTTPException(
+            status_code=429,
+            detail="Juda ko‘p urinish bo‘ldi. Birozdan keyin qayta urin.",
+        )
+    if not hmac.compare_digest(data.pin, INVITE_PIN):
+        attempts += 1
+        if attempts >= 5:
+            failed_unlocks[visitor] = (0, now + 300)
+            raise HTTPException(
+                status_code=429,
+                detail="5 marta noto‘g‘ri kod kiritildi. 5 daqiqadan keyin urin.",
+            )
+        failed_unlocks[visitor] = (attempts, 0.0)
+        raise HTTPException(status_code=401, detail="Kod noto‘g‘ri.")
+    failed_unlocks.pop(visitor, None)
+    return {"ok": True, "session_token": sign_session_token()}
+
+
 def build_report(data:InvitationSubmission,ip_address:str)->str:
     m=data.metadata
     rows=[
@@ -113,6 +175,10 @@ def build_report(data:InvitationSubmission,ip_address:str)->str:
 async def submit_answers(data:InvitationSubmission,request:Request):
     if not BOT_TOKEN:raise HTTPException(status_code=503,detail="Telegram BOT_TOKEN serverda sozlanmagan.")
     if not ADMIN_CHAT_ID:raise HTTPException(status_code=503,detail="ADMIN_CHAT_ID serverda sozlanmagan.")
+    bearer = request.headers.get("authorization", "")
+    session_token = bearer[7:].strip() if bearer.lower().startswith("bearer ") else ""
+    if not valid_session_token(session_token):
+        raise HTTPException(status_code=401,detail="Taklifnomani avval maxfiy kod bilan och.")
     report=build_report(data,client_ip(request))
     try:
         response=await request.app.state.telegram_client.post(f"{TELEGRAM_API}/sendMessage",json={"chat_id":ADMIN_CHAT_ID,"text":report})
