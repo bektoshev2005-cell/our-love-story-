@@ -11,30 +11,33 @@ A romantic Uzbek-language quiz built with Python, FastAPI, HTML, CSS, JavaScript
 ## Features
 
 - Responsive romantic quiz interface for desktop and mobile.
-- Six questions loaded from the FastAPI backend.
+- Four questions preserved from the supplied prototype.
 - Back/next navigation and progress indicator.
 - Server-side validation of submitted answers.
-- Explicit consent before answers are sent to Telegram.
+- Explicit consent before answers are sent to Telegram when using the FastAPI server.
 - Telegram credentials kept in server-side environment variables.
 - Basic per-IP rate limiting and a honeypot field.
+- Static GitHub Pages version in `docs/` (answers can be shared manually).
 - Health-check endpoint, Dockerfile, Render configuration, and GitHub Actions tests.
+
+## Live website (GitHub Pages)
+
+After enabling Pages in **Settings → Pages**, select **Deploy from a branch**, branch `main`, folder `/docs`, then Save. The public website URL is:
+
+https://bektoshev2005-cell.github.io/our-love-story-/
+
+The GitHub Pages version is static. It does not run the Python backend or automatically send quiz responses to the Telegram administrator. The Telegram share button opens Telegram's share dialog so the visitor can choose a recipient. For automatic delivery to the administrator, deploy the FastAPI backend separately and configure its environment secrets.
 
 ## Project structure
 
 ```text
-app/
-  config.py
-  main.py
-  questions.py
-  schemas.py
-  telegram.py
-static/
-  css/style.css
-  js/quiz.js
-templates/index.html
-scripts/get_chat_id.py
-tests/test_api.py
-.github/workflows/tests.yml
+app/                  # FastAPI backend
+static/               # Server-rendered frontend assets
+templates/            # Jinja HTML template
+docs/                 # Static GitHub Pages website
+scripts/              # Setup helpers
+tests/                # API tests
+.github/workflows/    # CI tests
 ```
 
 ## Run locally (Windows)
@@ -90,7 +93,7 @@ python -m pip install -r requirements.txt
 python -m pytest -q
 ```
 
-## Deployment
+## Backend deployment
 
 A Dockerfile and `render.yaml` are included. Configure `BOT_TOKEN`, `ADMIN_CHAT_ID`, and `ENVIRONMENT=production` as deployment secrets/environment variables before launching.
 
