@@ -22,7 +22,8 @@ def test_invitation_script_has_ten_questions_and_pin():
     from pathlib import Path
     script=(Path(app_module.BASE_DIR)/"static"/"invitation.js").read_text()
     assert script.count("{title:")>=10
-    assert 'INVITE_PIN="2026"' in script
+    assert "INVITE_PIN" not in script
+    assert "/api/unlock" in script
     assert "API_BASE_URL" in script
 
 
@@ -39,6 +40,23 @@ def test_submission_needs_ten_answers():
     bad=payload();bad["answers"]=bad["answers"][:9]
     with TestClient(app_module.app) as c:r=c.post("/api/answers",json=bad)
     assert r.status_code==422
+
+
+def test_unlock_accepts_correct_pin_and_returns_session(monkeypatch):
+    monkeypatch.setattr(app_module,"BOT_TOKEN","test-token")
+    monkeypatch.setattr(app_module,"INVITE_PIN","2580")
+    with TestClient(app_module.app) as c:
+        response=c.post("/api/unlock",json={"pin":"2580"})
+    assert response.status_code==200
+    assert app_module.valid_session_token(response.json()["session_token"])
+
+
+def test_unlock_rejects_wrong_pin(monkeypatch):
+    monkeypatch.setattr(app_module,"BOT_TOKEN","test-token")
+    monkeypatch.setattr(app_module,"INVITE_PIN","2580")
+    with TestClient(app_module.app) as c:
+        response=c.post("/api/unlock",json={"pin":"0000"})
+    assert response.status_code==401
 
 
 def test_submission_requires_token(monkeypatch):
@@ -58,9 +76,10 @@ def test_submission_sends_report_to_configured_chat(monkeypatch):
     monkeypatch.setattr(app_module,"BOT_TOKEN","test-token")
     monkeypatch.setattr(app_module,"TELEGRAM_API","https://telegram.example/bot-test-token")
     monkeypatch.setattr(app_module,"ADMIN_CHAT_ID","1958732682")
+    monkeypatch.setattr(app_module,"INVITE_PIN","2580")
     with TestClient(app_module.app) as c:
         c.app.state.telegram_client.post=fake_post
-        r=c.post("/api/answers",json=payload(),headers={"x-forwarded-for":"203.0.113.25, 10.0.0.2"})
+        r=c.post("/api/answers",json=payload(),headers={"x-forwarded-for":"203.0.113.25, 10.0.0.2","authorization":"Bearer "+app_module.sign_session_token()})
     assert r.status_code==200
     assert sent["body"]["chat_id"]=="1958732682"
     assert "MAXFIY ONLAYN TAKLIFNOMA" in sent["body"]["text"]
