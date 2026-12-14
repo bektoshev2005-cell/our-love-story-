@@ -1,35 +1,32 @@
-# Our Love Story ❤️
+# Our Little Story ❤️
 
-A romantic Love Quiz based on the supplied project archive. The first four original questions and answer choices are preserved; six further questions and a separate coffee invitation have been added.
+A gentle coffee-invitation page, rebuilt from the supplied Love Quiz project.
 
 ## Visitor flow
 
 1. The visitor enters their name.
-2. A separate welcome screen opens with the chosen YouTube song.
-3. The music can be started with the on-screen button and is played softly.
-4. Ten questions appear one at a time, with progress, back and next navigation.
-5. A separate final screen invites the visitor for coffee.
-6. Answers are shared with Otabek through Telegram on the static page, or delivered automatically when using the FastAPI backend with Telegram configured.
+2. A separate personalized welcome screen opens.
+3. Pressing **Boshlaymiz** starts the ten-question flow and attempts to play the supplied YouTube track quietly in the background.
+4. Ten questions appear one at a time. Every question is about coffee, cafés, the atmosphere, or planning a coffee meeting.
+5. A separate invitation screen asks how the visitor would prefer to arrange a coffee meeting. It has no forced yes/no buttons; the visitor can suggest a time, plan the place together, or reply later.
+6. On the static page, answers are shared through Telegram and the visitor chooses Otabek's chat. With the FastAPI backend configured, answers are delivered automatically to the administrator chat.
 
-## The original four questions
+## Music
 
-1. **Bugun kayfiyatingiz qanday? 😊** — Ajoyib / Yaxshi / Oddiy / Biroz charchaganman
-2. **Qanday sovg‘a sizni ko‘proq xursand qiladi? 🎁** — Gul / Shirinlik / Kutilmagan syurpriz / Samimiy maktub
-3. **Bo‘sh vaqtingizni qanday o‘tkazishni yoqtirasiz?** — Sayr qilish / Film ko‘rish / Suhbatlashish / Kitob o‘qish
-4. **Yana shunday savollarga javob berishni xohlaysizmi? ❤️** — Albatta! / Ha, qiziqarli ekan / Keyinroq
+The background track is embedded from the supplied YouTube URL (video ID: `aLTGgqrSoKk`). The video itself is kept out of sight and the player volume is set to 13%. A browser may block background playback; in that case a small manual music button appears. Music starts from the visitor's click on **Boshlaymiz**.
 
-## Public web page
+## Static preview
 
-The root `index.html` is a static version of the experience. Its last step opens Telegram's share panel; the visitor chooses Otabek's chat and presses Send.
+The root `index.html` is the public static page. Its last step opens Telegram's share panel; the visitor chooses Otabek's chat and presses Send.
 
-The supplied YouTube video is embedded using the official YouTube player. Browsers generally require the visitor to press the music button before audio can play. The player volume is set low; the song itself is not edited or redistributed.
-
-Current static demo URL:
+Preview:
 https://raw.githack.com/bektoshev2005-cell/our-love-story-/main/index.html
+
+raw.githack may show a one-time "Open the page" confirmation before displaying the HTML page.
 
 ## FastAPI backend
 
-The `templates/index.html` page uses the same ten-question flow but posts the results to `POST /api/answers`. The backend sends the ten answers and coffee response to the Telegram chat selected by the bot.
+The `templates/index.html` page uses the same ten-question flow but posts the results to `POST /api/answers`. The backend sends ten answers plus the separate invitation response to the Telegram chat configured for the bot.
 
 ### Run locally on Windows
 
@@ -51,8 +48,8 @@ The `templates/index.html` page uses the same ten-question flow but posts the re
 
 ## Deployment
 
-This is a Python + FastAPI application for automatic Telegram delivery. It must be deployed to a Python-capable host with `BOT_TOKEN` and `ADMIN_CHAT_ID` configured as private environment variables. Static hosting only supports manual Telegram sharing.
+Automatic Telegram delivery requires a Python-capable host with `BOT_TOKEN` and `ADMIN_CHAT_ID` configured as private environment variables. Static hosting only supports manual Telegram sharing.
 
 ## Attribution
 
-The initial files were supplied by a collaborator with permission to use and modify them. Otabek Bektoshev is identified as maintainer of this rebuilt version. Any transfer of exclusive economic rights must be documented in a separate written agreement signed by the relevant rights holder(s).
+The initial project archive was supplied for modification. Otabek Bektoshev is identified as maintainer of this rebuilt version. Any transfer of exclusive economic rights must be documented in a separate written agreement signed by the relevant rights holder(s).
