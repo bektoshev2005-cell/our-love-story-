@@ -24,7 +24,8 @@ def test_invitation_script_has_ten_questions_and_pin():
     assert script.count("{title:")>=10
     assert "INVITE_PIN" not in script
     assert "/api/unlock" in script
-    assert "API_BASE_URL" in script
+    assert 'const API_BASE_URL=""' in script
+    assert '/api/unlock' in script and '/api/answers' in script
 
 
 def test_report_includes_answers_device_and_meeting_details():
