@@ -1,0 +1,28 @@
+<!doctype html>
+<html lang="uz">
+<head>
+<meta charset="UTF-8"><meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="theme-color" content="#fff1f5"><title>Love Quiz ❤️</title>
+<link rel="stylesheet" href="./static/style.css">
+</head>
+<body>
+<main class="page">
+ <div class="floating-hearts" aria-hidden="true">♥　♡　♥　♡　♥</div>
+ <section class="card">
+  <div class="heart">♡</div><p class="eyebrow">A LITTLE SURPRISE</p>
+  <h1>Bir nechta savolim bor…</h1>
+  <p class="intro">Savollarga o‘zingiz istagandek javob bering. ❤️</p>
+  <form id="quizForm" novalidate>
+   <label for="personName">Ismingiz</label>
+   <input id="personName" name="personName" maxlength="80" placeholder="Ismingizni yozing" required>
+   <div class="progress-row"><span id="stepLabel">1 / 4</span><div class="track"><div id="progressBar"></div></div></div>
+   <div id="questionArea"><h2 id="questionText"></h2><div id="answerOptions" class="options"></div></div>
+   <p id="errorMessage" class="error" role="alert"></p>
+   <div class="actions"><button type="button" id="backButton" class="secondary" disabled>Orqaga</button>
+   <button type="button" id="nextButton" class="primary">Keyingi →</button>
+   <button type="submit" id="sendButton" class="primary hidden">Javoblarni yubor ❤️</button></div>
+  </form>
+  <p class="privacy">Javoblaringizni yakunda Telegram orqali Otabekka yuborishingiz mumkin. ❤️</p>
+ </section><p class="footer">Made with ♥</p>
+</main><script src="./static/share.js" defer></script>
+</body></html>
