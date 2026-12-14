@@ -101,7 +101,7 @@ function showDone(){const box=$("thankDetails");box.replaceChildren();const date
 $("submitAnswers").addEventListener("click",async()=>{
  const button=$("submitAnswers");button.disabled=true;button.textContent="Yuborilmoqda…";$("submitError").textContent="";
  try{const meta=await metadata(),payload={answers:state.answers.map(x=>String(x||"Javob kiritilmadi").slice(0,350)),meeting_date:state.meetingDate,meeting_time:state.meetingTime,meeting_place:state.meetingPlace,metadata:meta};
-  const response=await fetch(API_BASE_URL+"/api/answers",{method:"POST",headers:{"Content-Type":"application/json","Accept":"application/json"},body:JSON.stringify(payload),headers:{"Content-Type":"application/json","Accept":"application/json","Authorization":"Bearer "+state.sessionToken}});
+  const response=await fetch(API_BASE_URL+"/api/answers",{method:"POST",headers:{"Content-Type":"application/json","Accept":"application/json","Authorization":"Bearer "+state.sessionToken},body:JSON.stringify(payload)});
   const data=await response.json().catch(()=>({}));if(!response.ok)throw new Error(data.detail||"Hisobot yuborilmadi.");
   showDone();
  }catch(error){$("submitError").textContent=error.message+" Server birinchi marta uyg‘onayotgan bo‘lishi mumkin.";button.disabled=false;button.textContent="Qayta yuborish 💌";}
