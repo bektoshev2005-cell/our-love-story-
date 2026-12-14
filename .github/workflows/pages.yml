@@ -43,6 +43,9 @@ jobs:
           name: pages-${{ github.run_id }}-${{ github.run_attempt }}
           path: _site
 
+      - name: Allow GitHub to index the uploaded artifact
+        run: sleep 10
+
       - name: Publish website
         id: deployment
         uses: actions/deploy-pages@v4
