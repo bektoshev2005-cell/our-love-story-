@@ -1,28 +1,63 @@
 <!doctype html>
-<html lang="uz">
+<html lang="uz" data-delivery="share">
 <head>
-<meta charset="UTF-8"><meta name="viewport" content="width=device-width, initial-scale=1">
-<meta name="theme-color" content="#fff1f5"><title>Love Quiz ❤️</title>
+<meta charset="UTF-8"><meta name="viewport" content="width=device-width, initial-scale=1"><meta name="theme-color" content="#fff2f6">
+<meta name="description" content="Siz uchun tayyorlangan kichik romantik savollar va kofega taklif.">
+<title>Our Little Story ♡</title>
+<link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=DM+Sans:wght@400;500;600;700&family=Playfair+Display:wght@600;700&display=swap" rel="stylesheet">
 <link rel="stylesheet" href="./static/style.css">
+<script src="https://www.youtube.com/iframe_api" async></script><script src="./static/share.js" defer></script>
 </head>
 <body>
-<main class="page">
- <div class="floating-hearts" aria-hidden="true">♥　♡　♥　♡　♥</div>
- <section class="card">
-  <div class="heart">♡</div><p class="eyebrow">A LITTLE SURPRISE</p>
-  <h1>Bir nechta savolim bor…</h1>
-  <p class="intro">Savollarga o‘zingiz istagandek javob bering. ❤️</p>
-  <form id="quizForm" novalidate>
-   <label for="personName">Ismingiz</label>
-   <input id="personName" name="personName" maxlength="80" placeholder="Ismingizni yozing" required>
-   <div class="progress-row"><span id="stepLabel">1 / 4</span><div class="track"><div id="progressBar"></div></div></div>
-   <div id="questionArea"><h2 id="questionText"></h2><div id="answerOptions" class="options"></div></div>
-   <p id="errorMessage" class="error" role="alert"></p>
-   <div class="actions"><button type="button" id="backButton" class="secondary" disabled>Orqaga</button>
-   <button type="button" id="nextButton" class="primary">Keyingi →</button>
-   <button type="submit" id="sendButton" class="primary hidden">Javoblarni yubor ❤️</button></div>
-  </form>
-  <p class="privacy">Javoblaringizni yakunda Telegram orqali Otabekka yuborishingiz mumkin. ❤️</p>
- </section><p class="footer">Made with ♥</p>
-</main><script src="./static/share.js" defer></script>
+<div class="heart-field" aria-hidden="true"><span>♡</span><span>♥</span><span>♡</span><span>♥</span><span>♡</span><span>♥</span><span>♡</span><span>♥</span><span>♡</span><span>♥</span></div>
+<main class="page-shell">
+<header class="top-brand"><span class="brand-mark">♥</span><span>OUR LITTLE STORY</span></header>
+<section class="main-card"><div class="card-glow" aria-hidden="true"></div>
+<section id="nameScreen" class="screen active">
+<div class="hero-heart" aria-hidden="true">♡</div><p class="eyebrow">A LITTLE SURPRISE FOR YOU</p>
+<h1>Bir kichkina sirim bor…</h1><p class="intro-copy">Avval ismingizni yozing. Siz uchun alohida tayyorlangan sahifa ochiladi. 💗</p>
+<form id="nameForm" class="name-form"><label for="personName">Ismingiz</label>
+<input id="personName" name="name" type="text" maxlength="60" autocomplete="name" placeholder="Ismingizni yozing..." required>
+<p id="nameError" class="error-message" role="alert"></p><button type="submit" class="button button-primary button-wide">Davom etish <span>♡</span></button></form>
+<p class="tiny-note">Shoshilmang — bu sahifa faqat siz uchun. ✨</p>
+</section>
+<section id="welcomeScreen" class="screen">
+<div class="hero-heart" aria-hidden="true">💌</div><p class="eyebrow">JUST FOR YOU</p><h1 id="welcomeTitle">Salom!</h1>
+<p class="intro-copy">Sizga 10 ta kichkina savolim bor. Har biriga ko‘nglingizga yaqin javobni tanlang. Oxirida esa sizga bir taklifim bor… ☕</p>
+<div id="musicWidget" class="music-widget">
+<div class="music-heading"><span class="music-note">♫</span><div><strong>Mayin fon musiqasi</strong><small>Siz yuborgan YouTube qo‘shig‘i</small></div></div>
+<div class="youtube-frame"><div id="youtubePlayer"></div></div>
+<div class="music-controls"><span id="musicStatus">Qo‘shiqni tinglash uchun tugmani bosing</span><button id="musicButton" type="button" class="music-button">♫ Musiqani yoqish</button></div>
+</div>
+<button id="beginQuizButton" type="button" class="button button-primary button-wide">Savollarni boshlash <span>→</span></button>
+</section>
+<section id="quizScreen" class="screen">
+<div class="quiz-topline"><span class="eyebrow">A FEW LITTLE QUESTIONS</span><span class="heart-counter">♡</span></div>
+<div class="progress-meta"><span id="stepLabel">1 / 10</span><span id="stepCaption">Kayfiyat</span></div>
+<div class="progress-track"><div id="progressBar"></div></div>
+<div id="questionArea" class="question-area" aria-live="polite"><span id="questionEmoji" class="question-emoji">🌷</span><h2 id="questionText"></h2><div id="answerOptions" class="answer-options"></div></div>
+<p id="quizError" class="error-message" role="alert"></p>
+<div class="button-row"><button id="backButton" type="button" class="button button-soft" disabled>← Orqaga</button><button id="nextButton" type="button" class="button button-primary">Keyingisi →</button></div>
+</section>
+<section id="coffeeScreen" class="screen">
+<div class="coffee-illustration" aria-hidden="true">☕</div><p class="eyebrow">ONE LAST QUESTION</p>
+<h1 class="coffee-title">Endi bir taklifim bor…</h1>
+<p class="coffee-copy">Siz bilan bir kuni shinam joyda kofe ichib, bemalol suhbatlashsak qanday qaraysiz?</p>
+<div class="coffee-options" id="coffeeOptions">
+<button type="button" class="coffee-option" data-choice="Ha, albatta! ☕">Ha, albatta! ☕</button>
+<button type="button" class="coffee-option" data-choice="Qachon uchrashamiz? 😊">Qachon uchrashamiz? 😊</button>
+<button type="button" class="coffee-option" data-choice="Balki, avval kofe tanlaymiz 😉">Balki, avval kofe tanlaymiz 😉</button>
+</div>
+<p id="coffeeError" class="error-message" role="alert"></p>
+<div class="button-row"><button id="coffeeBackButton" type="button" class="button button-soft">← Savollarga qaytish</button><button id="sendButton" type="button" class="button button-primary" disabled>Javobni yuborish ♥</button></div>
+</section>
+<section id="doneScreen" class="screen">
+<div class="success-heart" aria-hidden="true">💗</div><p class="eyebrow">THANK YOU</p><h1 id="doneTitle">Rahmat!</h1><p id="doneMessage" class="intro-copy">Javoblaringiz tayyor. ❤️</p>
+<a id="telegramShare" class="button button-primary button-wide hidden" target="_blank" rel="noopener">Telegramda yuborish ↗</a>
+<button id="restartButton" type="button" class="button button-soft button-wide">Boshidan ko‘rish</button>
+</section>
+</section>
+<footer class="page-footer"><span>Made with <b>♥</b></span><span>A little invitation, with care</span></footer>
+</main>
 </body></html>
