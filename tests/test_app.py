@@ -2,133 +2,71 @@ from fastapi.testclient import TestClient
 import app as app_module
 
 
-def sample_metadata():
+def payload():
     return {
-        "visit_started_at": "2026-12-15T10:00:00+05:00",
-        "name_entered_at": "2026-12-15T10:00:20+05:00",
-        "quiz_started_at": "2026-12-15T10:00:30+05:00",
-        "submitted_at": "2026-12-15T10:06:34+05:00",
-        "total_seconds": 394,
-        "quiz_seconds": 364,
-        "device_type": "Telefon",
-        "device_model": "Samsung SM-S916N",
-        "platform": "Android 17",
-        "browser": "Chrome 158",
-        "screen": "412x915 (DPR 2.6)",
-        "timezone": "Asia/Tashkent",
-        "user_agent": "Mozilla/5.0 test device",
+        "answers":["1. Ha, bo‘ladi","2. Kofe, Kino","3. 2026-12-20 • 17:30","4. Magic City","5. Sokin joy","6. Suhbat","7. Latte","8. Jazz","9. 1 soat","10. Salom"],
+        "meeting_date":"2026-12-20","meeting_time":"17:30","meeting_place":"Magic City",
+        "metadata":{"visit_started_at":"2026-12-15T10:00:00+05:00","unlocked_at":"2026-12-15T10:00:10+05:00","quiz_started_at":"2026-12-15T10:01:00+05:00","submitted_at":"2026-12-15T10:06:34+05:00","total_seconds":394,"quiz_seconds":334,"device_type":"Telefon","device_model":"Samsung SM-S916N","platform":"Android 17","browser":"Chrome 158","screen":"412x915","timezone":"Asia/Tashkent","user_agent":"test"}
     }
 
 
-def sample_payload():
-    answers = [f"Question {i}\nJavob: Option {i}" for i in range(1, 10)]
-    answers.append(
-        "Kofe uchrashuvini qanday kelishib olganimiz ma’qul?\nJavob: Qulay vaqtimni o‘zim aytaman"
-    )
-    answers.append("Kofe uchrashuvi haqidagi javob: Qulay kunimni o‘zim aytaman ☕")
-    return {
-        "name": "Sayyora",
-        "answers": answers,
-        "metadata": sample_metadata(),
-    }
+def test_home_shows_invitation_stages():
+    with TestClient(app_module.app) as c:
+        r=c.get("/")
+    assert r.status_code==200
+    for name in ["pinScreen","welcomeScreen","envelopeScreen","letterScreen","questionScreen","reviewScreen","doneScreen"]:
+        assert name in r.text
 
 
-def test_home_has_no_large_consent_box_but_shows_small_final_notice():
-    with TestClient(app_module.app) as client:
-        response = client.get("/")
-    assert response.status_code == 200
-    assert 'id="privacyConsent"' not in response.text
-    assert 'class="consent-box"' not in response.text
-    assert 'id="submissionNotice"' in response.text
-    assert "musicRetry" in response.text
+def test_invitation_script_has_ten_questions_and_pin():
+    from pathlib import Path
+    script=(Path(app_module.BASE_DIR)/"static"/"invitation.js").read_text()
+    assert script.count("{title:")>=10
+    assert 'INVITE_PIN="2026"' in script
+    assert "API_BASE_URL" in script
 
 
-def test_public_script_contains_ten_questions_and_metadata_collection():
-    with TestClient(app_module.app) as client:
-        response = client.get("/static/script.js")
-    assert response.status_code == 200
-    script = response.text
-    assert script.count("caption:") == 10
-    assert 'videoId:"aLTGgqrSoKk"' in script
-    assert "collectMetadata" in script
-    assert "navigator.userAgentData" in script
-    assert "privacyConsent" not in script
-    assert "TcXY8k3-ikI" not in script
+def test_report_includes_answers_device_and_meeting_details():
+    data=app_module.InvitationSubmission.model_validate(payload())
+    report=app_module.build_report(data,"203.0.113.25")
+    assert "MAXFIY ONLAYN TAKLIFNOMA" in report
+    assert "Magic City" in report and "17:30" in report
+    assert "Samsung SM-S916N" in report and "203.0.113.25" in report
+    assert "Asia/Tashkent" in report and "10. Salom" in report
 
 
-def test_answers_require_eleven_items():
-    payload = sample_payload()
-    payload["answers"] = ["one", "two", "three", "four"]
-    with TestClient(app_module.app) as client:
-        response = client.post("/api/answers", json=payload)
-    assert response.status_code == 422
+def test_submission_needs_ten_answers():
+    bad=payload();bad["answers"]=bad["answers"][:9]
+    with TestClient(app_module.app) as c:r=c.post("/api/answers",json=bad)
+    assert r.status_code==422
 
 
-def test_answer_endpoint_requires_token(monkeypatch):
-    monkeypatch.setattr(app_module, "TOKEN", "")
-    monkeypatch.setattr(app_module, "chat_id", "12345")
-    with TestClient(app_module.app) as client:
-        response = client.post("/api/answers", json=sample_payload())
-    assert response.status_code == 503
+def test_submission_requires_token(monkeypatch):
+    monkeypatch.setattr(app_module,"BOT_TOKEN","")
+    with TestClient(app_module.app) as c:r=c.post("/api/answers",json=payload())
+    assert r.status_code==503
 
 
-def test_answer_endpoint_requires_started_bot(monkeypatch):
-    async def idle_poll(_client):
-        import asyncio
-        await asyncio.Event().wait()
-
-    monkeypatch.setattr(app_module, "TOKEN", "test-token")
-    monkeypatch.setattr(app_module, "API", "https://example.invalid/bot-test")
-    monkeypatch.setattr(app_module, "chat_id", None)
-    monkeypatch.setattr(app_module, "poll_updates", idle_poll)
-    with TestClient(app_module.app) as client:
-        response = client.post("/api/answers", json=sample_payload())
-    assert response.status_code == 409
-
-
-def test_report_formats_time_duration_and_visitor_details():
-    data = app_module.AnswerData.model_validate(sample_payload())
-    report = app_module.build_telegram_report(data, "203.0.113.20", "10.0.0.4")
-    assert "KOFЕ UCHRASHUVI" in report
-    assert "Sayyora" in report
-    assert "06 daqiqa 34 soniya" in report
-    assert "Samsung SM-S916N" in report
-    assert "203.0.113.20" in report
-    assert "Asia/Tashkent" in report
-    assert "rozilik" not in report.lower()
-    assert "10. Kofe uchrashuvini qanday kelishib olganimiz ma’qul?" in report
+def test_submission_sends_report_to_configured_chat(monkeypatch):
+    sent={}
+    async def fake_post(url,json):
+        sent["url"]=url;sent["body"]=json
+        class Response:
+            def raise_for_status(self):return None
+            def json(self):return {"ok":True,"result":{"message_id":1}}
+        return Response()
+    monkeypatch.setattr(app_module,"BOT_TOKEN","test-token")
+    monkeypatch.setattr(app_module,"TELEGRAM_API","https://telegram.example/bot-test-token")
+    monkeypatch.setattr(app_module,"ADMIN_CHAT_ID","1958732682")
+    with TestClient(app_module.app) as c:
+        c.app.state.telegram_client.post=fake_post
+        r=c.post("/api/answers",json=payload(),headers={"x-forwarded-for":"203.0.113.25, 10.0.0.2"})
+    assert r.status_code==200
+    assert sent["body"]["chat_id"]=="1958732682"
+    assert "MAXFIY ONLAYN TAKLIFNOMA" in sent["body"]["text"]
+    assert "Uchrashuv joyi: Magic City" in sent["body"]["text"]
 
 
-def test_answer_endpoint_sends_formatted_report(monkeypatch):
-    async def idle_poll(_client):
-        import asyncio
-        await asyncio.Event().wait()
-
-    sent = {}
-
-    async def fake_tg(_client, method, data):
-        sent.update(method=method, data=data)
-        return {"message_id": 1}
-
-    monkeypatch.setattr(app_module, "TOKEN", "test-token")
-    monkeypatch.setattr(app_module, "API", "https://example.invalid/bot-test")
-    monkeypatch.setattr(app_module, "chat_id", "98765")
-    monkeypatch.setattr(app_module, "poll_updates", idle_poll)
-    monkeypatch.setattr(app_module, "tg", fake_tg)
-    payload = sample_payload()
-    with TestClient(app_module.app) as client:
-        response = client.post(
-            "/api/answers",
-            json=payload,
-            headers={"x-forwarded-for": "203.0.113.20, 10.0.0.4"},
-        )
-
-    assert response.status_code == 200
-    assert response.json() == {"ok": True}
-    assert sent["method"] == "sendMessage"
-    assert sent["data"]["chat_id"] == "98765"
-    assert "203.0.113.20" in sent["data"]["text"]
-    assert "Sahifaga kirgan vaqt" in sent["data"]["text"]
-    assert "Savollarga sarflangan vaqt" in sent["data"]["text"]
-    assert "Samsung SM-S916N" in sent["data"]["text"]
-    assert "Kofe uchrashuvi haqidagi javob" in sent["data"]["text"]
+def test_health_status():
+    with TestClient(app_module.app) as c:r=c.get("/api/health")
+    assert r.status_code==200 and r.json()["ok"] is True
