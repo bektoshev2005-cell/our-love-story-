@@ -1,16 +1,12 @@
 services:
   - type: web
-    name: our-love-story
+    name: love-quiz
     runtime: python
     plan: free
     buildCommand: pip install -r requirements.txt
-    startCommand: uvicorn app.main:app --host 0.0.0.0 --port $PORT
+    startCommand: uvicorn app:app --host 0.0.0.0 --port $PORT
     healthCheckPath: /api/health
     envVars:
-      - key: ENVIRONMENT
-        value: production
-      - key: APP_NAME
-        value: Our Love Story
       - key: BOT_TOKEN
         sync: false
       - key: ADMIN_CHAT_ID
