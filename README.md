@@ -2,42 +2,30 @@
 
 A gentle coffee-invitation page with ten coffee-themed questions.
 
-## Visitor flow and privacy
+## Visitor flow
 
-1. The visitor enters their name and explicitly agrees to share their answers and technical visit information.
+1. The visitor enters their name; there is no large checkbox panel on the opening screen.
 2. A personalized welcome screen opens.
-3. The supplied YouTube track plays softly in the background after the visitor starts the quiz (or uses the visible fallback music button).
+3. The supplied YouTube track plays softly in the background after the visitor starts the quiz.
 4. Ten coffee-themed questions appear one by one.
 5. A separate coffee invitation lets the visitor suggest a suitable day, plan the place/time together, or reply later.
+6. A compact note on the final invitation screen explains which details are included in the report.
 
-Before agreeing, the visitor is told what is collected:
-- visit, name-entry, quiz-start and submission timestamps;
-- elapsed visit and quiz durations, measured by the browser;
-- device category, browser-reported model when available, OS/platform, browser, screen size and timezone;
-- IP address as seen through the hosting proxy when the FastAPI backend receives the submission.
-
-Exact phone model is not always exposed by browsers. For example, iOS browsers commonly hide the exact iPhone model; the report then says the model was not provided. The browser user-agent string is included as supporting technical detail.
-
-The IP address is derived server-side, not from a browser-supplied JSON field. The \`X-Forwarded-For\` value is meaningful only behind a trusted hosting proxy that sets or overwrites this header; verify the host's proxy configuration before relying on it.
+The report includes visit, name-entry, quiz-start and submission times; elapsed durations; device category/model when the browser provides it; operating system/platform; browser; screen size; timezone; and answers. Exact phone model is not always exposed by browsers.
 
 ## Static GitHub Pages version
 
-The public static page is:
 https://bektoshev2005-cell.github.io/our-love-story-/
 
-GitHub Pages cannot run FastAPI or read the visitor's IP address. The static page puts the consented browser/device/time details into a Telegram share message; the visitor still has to choose Otabek's chat and press Send. Its report explicitly labels IP as unavailable on static hosting.
+GitHub Pages cannot run FastAPI or read the visitor's IP address. The static page opens Telegram's share panel with the report prefilled. The visitor can review the message before sending it to Otabek. The static report explicitly marks IP as unavailable.
 
 ## Automatic Telegram delivery
 
-The FastAPI version in \`templates/index.html\` sends a formatted report through the Telegram bot. It includes the server-observed IP, timestamps, duration, device/browser data and all answers.
+The FastAPI version in \`templates/index.html\` sends a formatted report through the Telegram bot, including the server-observed IP address. It requires a Python-capable host and private environment variables:
+- \`BOT_TOKEN\`: Telegram bot token; never commit it to GitHub or place it in browser JavaScript.
+- \`ADMIN_CHAT_ID\`: private Telegram chat ID.
 
-To use automatic delivery, deploy the Python app to a Python-capable host and configure private environment variables:
-- \`BOT_TOKEN\`: Telegram bot token. Never commit this value to GitHub or place it in browser JavaScript.
-- \`ADMIN_CHAT_ID\`: your private Telegram chat ID.
-
-Open the bot and send \`/start\` after deployment. A configured \`ADMIN_CHAT_ID\` is recommended.
-
-The FastAPI backend is not the same as the GitHub Pages static site. Until a Python backend is deployed and connected, the public GitHub Pages URL continues to use manual Telegram sharing.
+The final screen on the backend version states that device/browser, time and server-observed IP information are included in the report. The FastAPI backend is not the same as the GitHub Pages static site. Until a Python backend is deployed and connected, the public GitHub Pages URL continues to use manual Telegram sharing.
 
 ## Local run
 
