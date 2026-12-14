@@ -2,26 +2,28 @@ from fastapi.testclient import TestClient
 import app as app_module
 
 
-def test_home_preserves_original_quiz_copy():
+def test_home_shows_separate_name_stage_and_quiz():
     with TestClient(app_module.app) as client:
         response = client.get("/")
     assert response.status_code == 200
-    assert "Bir nechta savolim bor" in response.text
-    assert "Javoblarni yub" in response.text
+    assert "nameScreen" in response.text
+    assert "welcomeScreen" in response.text
+    assert "quizScreen" in response.text
+    assert "coffeeScreen" in response.text
+    assert "youtubePlayer" in response.text
+
+
+def test_answers_require_eleven_items():
+    payload = {"name": "Otabek", "answers": ["one", "two", "three", "four"]}
+    with TestClient(app_module.app) as client:
+        response = client.post("/api/answers", json=payload)
+    assert response.status_code == 422
 
 
 def test_answer_endpoint_requires_token(monkeypatch):
     monkeypatch.setattr(app_module, "TOKEN", "")
     monkeypatch.setattr(app_module, "chat_id", "12345")
-    payload = {
-        "name": "Otabek",
-        "answers": [
-            "Savol 1\\nJavob: A",
-            "Savol 2\\nJavob: B",
-            "Savol 3\\nJavob: C",
-            "Savol 4\\nJavob: A",
-        ],
-    }
+    payload = {"name": "Otabek", "answers": [f"Answer {i}" for i in range(11)]}
     with TestClient(app_module.app) as client:
         response = client.post("/api/answers", json=payload)
     assert response.status_code == 503
@@ -36,23 +38,13 @@ def test_answer_endpoint_requires_started_bot(monkeypatch):
     monkeypatch.setattr(app_module, "API", "https://example.invalid/bot-test")
     monkeypatch.setattr(app_module, "chat_id", None)
     monkeypatch.setattr(app_module, "poll_updates", idle_poll)
-    payload = {
-        "name": "Otabek",
-        "answers": ["Savol 1", "Savol 2", "Savol 3", "Savol 4"],
-    }
+    payload = {"name": "Otabek", "answers": [f"Answer {i}" for i in range(11)]}
     with TestClient(app_module.app) as client:
         response = client.post("/api/answers", json=payload)
     assert response.status_code == 409
 
 
-def test_answer_endpoint_rejects_wrong_number_of_answers():
-    payload = {"name": "Otabek", "answers": ["one", "two"]}
-    with TestClient(app_module.app) as client:
-        response = client.post("/api/answers", json=payload)
-    assert response.status_code == 422
-
-
-def test_answer_endpoint_sends_four_answers(monkeypatch):
+def test_answer_endpoint_sends_ten_answers_and_coffee_response(monkeypatch):
     async def idle_poll(_client):
         import asyncio
         await asyncio.Event().wait()
@@ -70,12 +62,8 @@ def test_answer_endpoint_sends_four_answers(monkeypatch):
     monkeypatch.setattr(app_module, "tg", fake_tg)
     payload = {
         "name": "Otabek",
-        "answers": [
-            "Bugun kayfiyatingiz qanday? 😊\\nJavob: Ajoyib",
-            "Qanday sovg‘a sizni ko‘proq xursand qiladi? 🎁\\nJavob: Gul",
-            "Bo‘sh vaqtingizni qanday o‘tkazishni yoqtirasiz?\\nJavob: Sayr qilish",
-            "Yana shunday savollarga javob berishni xohlaysizmi? ❤️\\nJavob: Albatta!",
-        ],
+        "answers": [f"Question {i}\nJavob: Option {i}" for i in range(1, 11)]
+        + ["Kofe taklifiga javob: Ha, albatta! ☕"],
     }
     with TestClient(app_module.app) as client:
         response = client.post("/api/answers", json=payload)
@@ -85,4 +73,5 @@ def test_answer_endpoint_sends_four_answers(monkeypatch):
     assert sent["method"] == "sendMessage"
     assert sent["data"]["chat_id"] == "98765"
     assert "Ism: Otabek" in sent["data"]["text"]
-    assert "4. Yana shunday" in sent["data"]["text"]
+    assert "10. Question 10" in sent["data"]["text"]
+    assert "Kofe taklifiga javob" in sent["data"]["text"]
