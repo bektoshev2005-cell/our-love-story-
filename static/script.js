@@ -18,14 +18,14 @@ const state={name:"",index:0,answers:Array(questions.length).fill(""),coffeeChoi
 const nameInput=$("personName"),sendButton=$("sendButton");
 let youtubePlayer=null,youtubeReady=false;
 function showScreen(id){screens.forEach(key=>{const el=$(key);el.classList.toggle("active",key===id);el.classList.toggle("hidden",key!==id)});window.scrollTo({top:0,behavior:"smooth"})}
-window.onYouTubeIframeAPIReady=()=>{
- if(!window.YT||!window.YT.Player)return;
+function createYouTubePlayer(){
+ if(youtubePlayer||!window.YT||!window.YT.Player)return;
  youtubePlayer=new YT.Player("youtubePlayer",{width:"320",height:"200",videoId:"TcXY8k3-ikI",playerVars:{autoplay:0,controls:1,rel:0,playsinline:1,loop:1,playlist:"TcXY8k3-ikI",modestbranding:1,iv_load_policy:3},events:{
  onReady:event=>{youtubeReady=true;event.target.setVolume(22);$("musicStatus").textContent="Ovoz mayin darajada sozlangan"},
  onStateChange:event=>{if(!window.YT)return;if(event.data===YT.PlayerState.PLAYING){$("musicStatus").textContent="Qo‘shiq mayin yangramoqda ♡";$("musicButton").textContent="♫ Musiqani to‘xtatish"}else if(event.data===YT.PlayerState.PAUSED||event.data===YT.PlayerState.ENDED){$("musicStatus").textContent="Musiqani davom ettirish mumkin";$("musicButton").textContent="♫ Musiqani yoqish"}}
  }});
-};
-if(window.YT&&window.YT.Player)window.onYouTubeIframeAPIReady();
+}
+window.onYouTubeIframeAPIReady=()=>createYouTubePlayer();
 $("musicButton").addEventListener("click",()=>{
  if(!youtubeReady||!youtubePlayer){$("musicStatus").textContent="Musiqa yuklanmoqda. Birozdan keyin yana bosing.";return}
  if(youtubePlayer.getPlayerState()===YT.PlayerState.PLAYING)youtubePlayer.pauseVideo();
@@ -36,6 +36,7 @@ $("nameForm").addEventListener("submit",event=>{
  if(value.length<2){$("nameError").textContent="Ismingizni kiriting (kamida 2 ta belgi).";nameInput.focus();return}
  state.name=value;$("welcomeTitle").textContent=`Salom, ${value}! ♡`;$("nameError").textContent="";
  showScreen("welcomeScreen");
+ createYouTubePlayer();
 });
 $("beginQuizButton").addEventListener("click",()=>{const card=document.querySelector(".main-card");card.insertBefore($("musicWidget"),$("nameScreen"));showScreen("quizScreen");renderQuestion()});
 function renderQuestion(){
