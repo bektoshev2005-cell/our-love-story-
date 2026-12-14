@@ -19,6 +19,7 @@ The Telegram token included in a chat/message should be treated as compromised. 
 2. Render reads `render.yaml` and creates `otabek-private-invitation`.
 3. In the service's Environment settings, set private `BOT_TOKEN` to the newly rotated token.
 4. `ADMIN_CHAT_ID` is prefilled as `1958732682`.
+5. Set a private four-digit `INVITE_PIN` in Render Environment. The code is checked server-side and is not embedded in browser JavaScript.
 5. Open the bot chat and send `/start` once, then deploy.
 6. Expected API URL: `https://otabek-private-invitation.onrender.com`.
 
