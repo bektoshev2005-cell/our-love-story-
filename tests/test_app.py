@@ -90,3 +90,13 @@ def test_submission_sends_report_to_configured_chat(monkeypatch):
 def test_health_status():
     with TestClient(app_module.app) as c:r=c.get("/api/health")
     assert r.status_code==200 and r.json()["ok"] is True
+
+
+
+def test_mobile_layout_has_small_phone_and_landscape_rules():
+    from pathlib import Path
+    css = (Path(app_module.BASE_DIR) / "static" / "style.css").read_text()
+    assert "Responsive hardening: phones" in css
+    assert "@media(max-width:360px)" in css
+    assert "orientation:landscape" in css
+    assert "100svh" in css
