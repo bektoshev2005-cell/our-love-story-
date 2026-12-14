@@ -67,8 +67,5 @@ h1{margin:10px 0;color:#6e3b55;font-family:"Playfair Display",Georgia,serif;font
 .heart-field span:nth-child(15){--left:87%;--duration:23s;--delay:-16s;--size:18px}
 .heart-field span:nth-child(16){--left:96%;--duration:19s;--delay:-4s;--size:25px}
 
-.consent-box{max-width:390px;margin:12px auto 5px;padding:12px 13px;border:1px solid #efdce5;border-radius:13px;background:#fff8fb}
-.consent-line{display:flex;align-items:flex-start;gap:9px;color:#80576b;font-size:10px;line-height:1.55;cursor:pointer}
-.consent-line input{flex:0 0 auto;width:15px;height:15px;margin:1px 0 0;accent-color:#d65b88}
-.privacy-note{margin:8px 0 0 24px;color:#a78a99;font-size:9px;line-height:1.55}
-.name-form .button-wide{margin-top:8px}
+.submission-notice{max-width:430px;margin:10px auto 0;padding:0 4px;color:#a78a99;font-size:9px;line-height:1.55;text-align:center}
+.name-form .button-wide{margin-top:14px}
