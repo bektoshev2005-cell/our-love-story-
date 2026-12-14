@@ -1,7 +1,6 @@
-"""Love Quiz — FastAPI backend with Telegram Bot API long polling.
+"""Our Little Story — FastAPI backend with Telegram Bot API long polling.
 
-The four original quiz questions, answer choices, and user flow are preserved
-from the supplied love_quiz_project.zip.
+The visitor answers ten coffee-themed questions and a separate coffee invitation.
 """
 import asyncio
 import os
@@ -147,7 +146,7 @@ async def lifespan(application: FastAPI):
         await application.state.telegram_client.aclose()
 
 
-app = FastAPI(title="Love Quiz", version="1.0.1", lifespan=lifespan)
+app = FastAPI(title="Our Little Story", version="1.1.0", lifespan=lifespan)
 app.mount("/static", StaticFiles(directory=str(BASE_DIR / "static")), name="static")
 templates = Jinja2Templates(directory=str(BASE_DIR / "templates"))
 
