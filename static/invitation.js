@@ -1,11 +1,11 @@
 (() => {
 "use strict";
 const API_BASE_URL="https://otabek-private-invitation.onrender.com";
-const INVITE_PIN="2026", SONG_ID="aLTGgqrSoKk", $=id=>document.getElementById(id);
+const SONG_ID="aLTGgqrSoKk", $=id=>document.getElementById(id);
 const ids=["pinScreen","welcomeScreen","envelopeScreen","letterScreen","questionScreen","reviewScreen","doneScreen"];
 const bars=Array.from($("progress").querySelectorAll("span"));
 const state={pin:"",index:0,answers:Array(10).fill(""),meetingDate:"",meetingTime:"",meetingPlace:"",
-openedAt:new Date().toISOString(),unlockedAt:"",quizStartedAt:"",submittedAt:"",
+openedAt:new Date().toISOString(),unlockedAt:"",quizStartedAt:"",submittedAt:"",sessionToken:"",
 pageStart:performance.now(),quizStart:null,multi:[]};
 const questions=[
 {title:"Uchrashsak bo‘ladimi?",hint:"Taklifimga qanday qaraysan?",type:"single",options:["Ha, bo‘ladi 💗","Avval biroz suhbatlashaylik"]},
@@ -22,10 +22,21 @@ const questions=[
 function show(id,step){ids.forEach(x=>{$(x).classList.toggle("active",x===id);$(x).classList.toggle("hidden",x!==id);});bars.forEach((b,i)=>b.classList.toggle("complete",i<(step||0)));window.scrollTo({top:0,behavior:"smooth"});}
 function updatePin(){ $("pinDots").querySelectorAll("span").forEach((d,i)=>d.classList.toggle("filled",i<state.pin.length));}
 function resetPin(){state.pin="";updatePin();}
-function unlock(){
- if(state.pin.length!==4)return;
- if(state.pin===INVITE_PIN){state.unlockedAt=new Date().toISOString();$("pinError").textContent="";startMusic();warmApi();show("welcomeScreen",1);}
- else{$("pinError").textContent="Kod mos kelmadi. Yana urinib ko‘r. ♡";$("pinDots").classList.remove("shake");void $("pinDots").offsetWidth;$("pinDots").classList.add("shake");window.setTimeout(resetPin,450);}
+let pinRequestActive=false;
+async function unlock(){
+ if(state.pin.length!==4||pinRequestActive)return;
+ pinRequestActive=true;$("pinError").textContent="Kod tekshirilmoqda…";
+ try{
+  const response=await fetch(API_BASE_URL+"/api/unlock",{method:"POST",headers:{"Content-Type":"application/json"},body:JSON.stringify({pin:state.pin})});
+  const result=await response.json().catch(()=>({}));
+  if(!response.ok)throw new Error(result.detail||"Kod tekshirilmadi.");
+  state.sessionToken=result.session_token;state.unlockedAt=new Date().toISOString();
+  $("pinError").textContent="";startMusic();warmApi();show("welcomeScreen",1);
+ }catch(error){
+  $("pinError").textContent=error.message;
+  $("pinDots").classList.remove("shake");void $("pinDots").offsetWidth;$("pinDots").classList.add("shake");
+  window.setTimeout(resetPin,600);
+ }finally{pinRequestActive=false;}
 }
 $("keypad").addEventListener("click",e=>{const b=e.target.closest("[data-digit]");if(!b||state.pin.length>=4)return;state.pin+=b.dataset.digit;updatePin();unlock();});
 $("deleteDigit").addEventListener("click",()=>{state.pin=state.pin.slice(0,-1);$("pinError").textContent="";updatePin();});
@@ -35,18 +46,19 @@ function createPlayer(){if(player||!window.YT||!window.YT.Player)return;player=n
 function startMusic(){musicRequested=true;if(!playerReady||!player){createPlayer();return;}try{player.setVolume(12);player.playVideo();$("musicRetry").classList.add("hidden");}catch(_){$("musicRetry").classList.remove("hidden");}}
 window.onYouTubeIframeAPIReady=createPlayer;createPlayer();$("musicRetry").addEventListener("click",startMusic);
 async function warmApi(){try{await fetch(API_BASE_URL+"/api/health",{cache:"no-store"});}catch(_){}}
+warmApi();
 $("welcomeNext").addEventListener("click",()=>{startMusic();show("envelopeScreen",2);});
 $("openEnvelope").addEventListener("click",()=>{$("openEnvelope").classList.add("opened");warmApi();window.setTimeout(()=>show("letterScreen",3),850);});
 $("letterNext").addEventListener("click",()=>{state.quizStartedAt=new Date().toISOString();state.quizStart=performance.now();state.index=0;renderQuestion();});
 
 function renderQuestion(){
  const q=questions[state.index],box=$("questionContent");$("questionNumber").textContent=(state.index+1)+" - SAVOL";$("questionTitle").textContent=q.title;$("questionHint").textContent=q.hint;$("questionError").textContent="";box.replaceChildren();
- state.multi=q.type==="multi"&&state.answers[state.index]?state.answers[state.index].split(", ").filter(Boolean):[];
+ const savedMulti=q.type==="multi"?(state.answers[state.index]||""):"";state.multi=savedMulti.split(" | Qo‘shimcha: ")[0].split(", ").filter(Boolean);
  if(q.type==="single"||q.type==="multi"){
   const grid=document.createElement("div");grid.className=q.type==="multi"?"choice-grid":"choice-list";
   q.options.forEach(opt=>{const b=document.createElement("button");b.type="button";b.className="choice-button";b.textContent=opt;
    if(q.type==="multi"&&state.multi.includes(opt))b.classList.add("selected");if(q.type==="single"&&state.answers[state.index]===opt)b.classList.add("selected");
-   b.addEventListener("click",()=>{if(q.type==="multi"){state.multi.includes(opt)?state.multi=state.multi.filter(x=>x!==opt):state.multi.push(opt);b.classList.toggle("selected",state.multi.includes(opt));state.answers[state.index]=state.multi.join(", ");}else{state.answers[state.index]=opt;grid.querySelectorAll("button").forEach(x=>x.classList.toggle("selected",x===b));}$("questionError").textContent="";});
+   b.addEventListener("click",()=>{if(q.type==="multi"){state.multi.includes(opt)?state.multi=state.multi.filter(x=>x!==opt):state.multi.push(opt);b.classList.toggle("selected",state.multi.includes(opt));const extra=$("customAnswer")?$("customAnswer").value.trim():"";state.answers[state.index]=state.multi.join(", ")+(extra?" | Qo‘shimcha: "+extra:"");}else{state.answers[state.index]=opt;grid.querySelectorAll("button").forEach(x=>x.classList.toggle("selected",x===b));}$("questionError").textContent="";});
    grid.append(b);});box.append(grid);
   if(q.custom){const custom=document.createElement("input");custom.className="answer-input";custom.id="customAnswer";custom.maxLength=160;custom.placeholder="Yoki o‘zing yoz...";custom.value=(state.answers[state.index].split(" | Qo‘shimcha: ")[1]||"");custom.addEventListener("input",()=>{state.answers[state.index]=state.multi.join(", ")+(custom.value.trim()?" | Qo‘shimcha: "+custom.value.trim():"");});box.append(custom);}
  }else if(q.type==="dateTime"){
@@ -89,7 +101,7 @@ function showDone(){const box=$("thankDetails");box.replaceChildren();const date
 $("submitAnswers").addEventListener("click",async()=>{
  const button=$("submitAnswers");button.disabled=true;button.textContent="Yuborilmoqda…";$("submitError").textContent="";
  try{const meta=await metadata(),payload={answers:state.answers.map(x=>String(x||"Javob kiritilmadi").slice(0,350)),meeting_date:state.meetingDate,meeting_time:state.meetingTime,meeting_place:state.meetingPlace,metadata:meta};
-  const response=await fetch(API_BASE_URL+"/api/answers",{method:"POST",headers:{"Content-Type":"application/json","Accept":"application/json"},body:JSON.stringify(payload)});
+  const response=await fetch(API_BASE_URL+"/api/answers",{method:"POST",headers:{"Content-Type":"application/json","Accept":"application/json"},body:JSON.stringify(payload),headers:{"Content-Type":"application/json","Accept":"application/json","Authorization":"Bearer "+state.sessionToken}});
   const data=await response.json().catch(()=>({}));if(!response.ok)throw new Error(data.detail||"Hisobot yuborilmadi.");
   showDone();
  }catch(error){$("submitError").textContent=error.message+" Server birinchi marta uyg‘onayotgan bo‘lishi mumkin.";button.disabled=false;button.textContent="Qayta yuborish 💌";}
