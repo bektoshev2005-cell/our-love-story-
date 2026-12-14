@@ -1,70 +1,89 @@
 <!doctype html>
-<html lang="uz"><head>
-<meta charset="UTF-8"><meta name="viewport" content="width=device-width,initial-scale=1">
-<meta name="theme-color" content="#18091f"><meta name="description" content="Senga atab tayyorlangan maxfiy onlayn taklifnoma.">
-<title>Sevgilim uchun… ♡</title>
+<html lang="uz">
+<head>
+<meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<meta name="theme-color" content="#1b1020"><meta name="description" content="Senga atalgan kichik va samimiy taklifnoma.">
+<title>Senga bir taklifim bor ♡</title>
 <link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-<link href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:wght@400;500;600;700&family=Playfair+Display:ital,wght@0,500;0,600;1,500&family=La+Belle+Aurore&display=swap" rel="stylesheet">
-<link rel="stylesheet" href="/static/style.css"><script src="https://www.youtube.com/iframe_api" async></script><script src="/static/invitation.js" defer></script>
-</head><body>
-<div class="night-sky" aria-hidden="true">
-<i class="spark s1"></i><i class="spark s2"></i><i class="spark s3"></i><i class="spark s4"></i><i class="spark s5"></i><i class="spark s6"></i><i class="spark s7"></i><i class="spark s8"></i><i class="spark s9"></i><i class="spark s10"></i><i class="spark s11"></i><i class="spark s12"></i>
-<span class="float-heart h1">♡</span><span class="float-heart h2">♥</span><span class="float-heart h3">♡</span><span class="float-heart h4">♥</span>
-</div>
+<link href="https://fonts.googleapis.com/css2?family=DM+Sans:wght@400;500;600;700&family=Playfair+Display:ital,wght@0,500;0,600;0,700;1,500&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="/static/style.css">
+<script src="https://www.youtube.com/iframe_api" async></script>
+<script src="/static/invitation.js" defer></script>
+</head>
+<body>
+<div class="ambient" aria-hidden="true"><span></span><span></span><span></span></div>
 <div class="audio-host" aria-hidden="true"><div id="youtubePlayer"></div></div>
-<main class="invitation-shell">
-<div class="progress" id="progress"><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span></div>
-<section id="pinScreen" class="screen active">
-<p class="top-kicker">SEVGILIM ... UCHUN</p><h1 class="lock-title">Bu maktub <em>qulflangan</em></h1>
-<p class="lead">Ochish uchun maxfiy kodni kiriting.</p>
-<div class="pin-dots" id="pinDots"><span></span><span></span><span></span><span></span></div><p class="pin-error" id="pinError"></p>
-<div class="keypad" id="keypad">
-<button data-digit="1">1</button><button data-digit="2">2</button><button data-digit="3">3</button>
-<button data-digit="4">4</button><button data-digit="5">5</button><button data-digit="6">6</button>
-<button data-digit="7">7</button><button data-digit="8">8</button><button data-digit="9">9</button>
-<span></span><button data-digit="0">0</button><button id="deleteDigit" class="delete-key">⌫</button>
-</div><p class="bottom-caption">Faqat sen uchun tayyorlangan kichik bir sir ✦</p>
-</section>
-<section id="welcomeScreen" class="screen">
-<p class="top-kicker">SENGA ATALGAN KICHIK SOVG‘A</p>
-<div class="memory-card"><div class="rose">🌷</div><p>Sen bilan o‘tgan har lahza<br>menga juda qadrli.</p></div>
-<button class="gold-button" id="welcomeNext">Davom etish ♡</button>
-</section>
-<section id="envelopeScreen" class="screen">
-<p class="top-kicker">KONVERTNI OCHISH UCHUN BOS</p>
-<button class="envelope-wrap" id="openEnvelope" aria-label="Konvertni ochish">
-<span class="envelope-back"></span><span class="envelope-flap"></span><span class="envelope-front"></span><span class="envelope-seal">💌</span><span class="envelope-label">Sen uchun...</span>
-</button><p class="bottom-caption">Ichida aytilmagan bir nechta gaplarim bor.</p>
-</section>
-<section id="letterScreen" class="screen">
-<p class="top-kicker">SENGA BIR MAKTUB</p>
-<article class="letter-paper">
-<h2>Sevgilim ...</h2>
-<p>Ba’zi gaplarni yuzma-yuz aytish qiyin, shuning uchun senga shunday yo‘l topdim.</p>
-<p>Sen bilan gaplashish, kulish, vaqt o‘tkazish menga yoqadi. Seni yanada yaqindan bilishni xohlayman.</p>
-<p>Quyida bir nechta savol bor. Ularga ochiq javob ber. Men uchun sening fikring muhim. ♡</p>
-<p class="letter-sign">Samimiyat bilan…</p>
-</article>
-<button class="gold-button" id="letterNext">Savollarga o‘tish →</button>
-</section>
-<section id="questionScreen" class="screen">
-<p class="question-number" id="questionNumber">1 - SAVOL</p><h1 class="question-title" id="questionTitle"></h1><p class="question-hint" id="questionHint"></p>
-<div class="question-content" id="questionContent"></div><p class="form-error" id="questionError"></p>
-<div class="question-actions"><button class="outline-button" id="previousQuestion">← Orqaga</button><button class="gold-button" id="nextQuestion">Keyingisi →</button></div>
-<p class="bottom-caption">Javobingni shoshilmay tanla. ♡</p>
-</section>
-<section id="reviewScreen" class="screen">
-<p class="top-kicker">SENING JAVOBLARING</p><h1 class="question-title">Hammasi tayyormi?</h1><p class="question-hint">Yuborishdan oldin yana bir ko‘z yugurtir.</p>
-<div class="review-card" id="reviewAnswers"></div>
-<p class="privacy-footnote">Yuborish orqali javoblaring, tanlagan sana-vaqting, qurilma va brauzer ma’lumotlari hamda server qayd etadigan IP manzil hisobotga qo‘shilishiga rozilik bildirasan.</p>
-<p class="form-error" id="submitError"></p>
-<button class="gold-button final-send" id="submitAnswers">Ha, javoblarni yuboraman 💌</button><button class="text-button" id="editAnswers">Javoblarni tahrirlash</button>
-</section>
-<section id="doneScreen" class="screen">
-<p class="top-kicker">SENGA KATTA RAHMAT</p>
-<div class="thank-card"><div class="thank-flower">🌹</div><h1>Rahmat <span>♥</span></h1><p>Javoblaring menga yetib boradi.<br>Samimiyliging uchun rahmat.</p><div class="thank-details" id="thankDetails"></div></div>
-<p class="signature">Bektoshev Otabekdan ♡</p><button class="text-button" id="finishButton">Taklifnomani yopish</button>
-</section>
-<button id="musicRetry" class="music-retry hidden">♫ Mayin musiqani yoqish</button>
-<footer class="site-footer">ONLAYN TAKLIFNOMA <span>✦</span></footer>
-</main></body></html>
+<main class="app">
+  <header class="brand"><span class="brand-mark">♡</span><span>BIR KICHIK TAKLIF</span><span class="brand-line"></span></header>
+  <div class="progress" id="progress" aria-label="Jarayon"><span></span><span></span><span></span><span></span></div>
+
+  <section class="screen active" id="pinScreen">
+    <div class="eyebrow">FAQAT SEN UCHUN</div>
+    <div class="hero-heart">♡</div>
+    <h1>Bir kichik<br><em>sirli maktub.</em></h1>
+    <p class="intro">Bu sahifa senga atab tayyorlangan.<br>Uni ochish uchun maxfiy kodni kirit.</p>
+    <div class="pin-dots" id="pinDots"><i></i><i></i><i></i><i></i></div>
+    <div class="pin-error" id="pinError" aria-live="polite"></div>
+    <div class="keypad" id="keypad">
+      <button data-digit="1">1</button><button data-digit="2">2</button><button data-digit="3">3</button>
+      <button data-digit="4">4</button><button data-digit="5">5</button><button data-digit="6">6</button>
+      <button data-digit="7">7</button><button data-digit="8">8</button><button data-digit="9">9</button>
+      <span></span><button data-digit="0">0</button><button id="deleteDigit" aria-label="O‘chirish">⌫</button>
+    </div>
+    <div class="tiny-note">shoshilmay, o‘zingga qulay paytda ♡</div>
+  </section>
+
+  <section class="screen" id="welcomeScreen">
+    <div class="eyebrow">SALOM, GO‘ZALIM</div>
+    <div class="welcome-art"><div class="sun"></div><div class="flower">✿</div><div class="art-caption">a little note<br>for you</div></div>
+    <h2>Vaqtingdan bir<br><em>necha daqiqa</em> ajrata olasanmi?</h2>
+    <p class="intro">Senga aytmoqchi bo‘lgan samimiy gapim va kichik taklifim bor.</p>
+    <button class="primary" id="welcomeNext">Albatta, ko‘raylik <span>→</span></button>
+  </section>
+
+  <section class="screen" id="letterScreen">
+    <div class="eyebrow">SENGA ATALGAN MAKTUB</div>
+    <article class="letter">
+      <div class="letter-top">♡ <span>bir oz samimiyat</span> ♡</div>
+      <h2>Salom, sen…</h2>
+      <p>Ba’zan oddiy bir uchrashuv ham chiroyli xotiraning boshlanishi bo‘lishi mumkin.</p>
+      <p>Men sen bilan shoshilmasdan suhbatlashishni, bir piyola qahva ichib, bir-birimizni yaxshiroq tanishni istardim.</p>
+      <p>Agar sen ham xohlasang, keling, bir kunni birga chiroyli o‘tkazamiz. Eng muhimi — o‘zingni qulay his qilishing. ♡</p>
+      <div class="letter-sign">Samimiyat bilan, Otabek</div>
+    </article>
+    <button class="primary" id="letterNext">Taklifimni ko‘rish <span>→</span></button>
+  </section>
+
+  <section class="screen" id="questionScreen">
+    <div class="step-meta"><span id="stepCount">01 / 04</span><span class="step-line"></span><span>kichik savollar</span></div>
+    <div class="eyebrow" id="questionEyebrow">BIRINCHI SAVOL</div>
+    <h2 class="question-title" id="questionTitle"></h2>
+    <p class="question-hint" id="questionHint"></p>
+    <div id="questionContent" class="question-content"></div>
+    <p class="form-error" id="questionError" aria-live="polite"></p>
+    <div class="actions"><button class="back" id="previousQuestion">← Orqaga</button><button class="primary" id="nextQuestion">Davom etish <span>→</span></button></div>
+    <div class="tiny-note">bu yerda to‘g‘ri yoki noto‘g‘ri javob yo‘q ♡</div>
+  </section>
+
+  <section class="screen" id="reviewScreen">
+    <div class="eyebrow">YAKUNIY QADAM</div>
+    <h2>Hammasi<br><em>joyidami?</em></h2>
+    <p class="intro">Javoblaringni bir ko‘zdan kechir. Hammasi tayyor bo‘lsa, menga yubor.</p>
+    <div class="review" id="reviewAnswers"></div>
+    <p class="form-error" id="submitError" aria-live="polite"></p>
+    <button class="primary send" id="submitAnswers">Javoblarni yuborish <span>♡</span></button>
+    <button class="back edit" id="editAnswers">Javoblarni o‘zgartirish</button>
+  </section>
+
+  <section class="screen" id="doneScreen">
+    <div class="eyebrow">XABARING QABUL QILINDI</div>
+    <div class="done-icon">♥</div>
+    <h2>Rahmat,<br><em>juda yoqimli bo‘ldi.</em></h2>
+    <p class="intro">Javoblaring menga yetib keldi. Endi qolganini birgalikda kelishib olamiz. ♡</p>
+    <div class="done-note" id="thankDetails"></div>
+    <div class="letter-sign">Otabekdan, samimiyat bilan</div>
+  </section>
+  <footer>MADE WITH CARE <span>✦</span></footer>
+</main>
+</body>
+</html>
