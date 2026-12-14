@@ -266,7 +266,7 @@ def build_telegram_report(data: AnswerData, visitor_ip: str, peer_ip: str) -> st
     invitation = data.answers[10] if len(data.answers) > 10 else "Javob yo‘q"
     report.extend([
         "",
-        "💌 TAKLIFGA MUNOSABAT:",
+        "💌 Kofe uchrashuvi haqidagi javob:",
         invitation.replace("Kofe uchrashuvi haqidagi javob:", "").strip(),
         "━━━━━━━━━━━━━━━━━━━━",
         "👨‍🏫 Muallif: Bektoshev Otabek (@otabekbektoshev)",
