@@ -6,7 +6,7 @@ A romantic Uzbek-language quiz built with Python, FastAPI, HTML, CSS, JavaScript
 **GitHub:** [@bektoshev2005-cell](https://github.com/bektoshev2005-cell)  
 **Version:** 2.0.0
 
-> The first prototype was supplied by a collaborator and permission to use and modify it was granted. This repository contains a substantially rebuilt implementation. Original authorship is not erased by changing project details. See [COPYRIGHT.md](COPYRIGHT.md) and [RIGHTS_TRANSFER_DRAFT.md](RIGHTS_TRANSFER_DRAFT.md).
+> The first prototype was supplied by a collaborator and permission to use and modify it was granted. This repository contains a substantially rebuilt implementation. Original authorship is not erased by changing project details. See [COPYRIGHT.md](COPYRIGHT.md) for the attribution notice.
 
 ## Features
 
@@ -96,4 +96,4 @@ A Dockerfile and `render.yaml` are included. Configure `BOT_TOKEN`, `ADMIN_CHAT_
 
 ## Rights and attribution
 
-Otabek Bektoshev is the project owner and maintainer of this rebuilt repository. The initial prototype was provided with permission for use and modification. A transfer of exclusive economic rights must be separately agreed in a signed written contract by the actual rights holder(s). The draft in [RIGHTS_TRANSFER_DRAFT.md](RIGHTS_TRANSFER_DRAFT.md) is not a signed contract and does not itself transfer rights. No public software license is granted by this repository notice.
+Otabek Bektoshev is the project owner and maintainer of this rebuilt repository. The initial prototype was provided with permission for use and modification. Exclusive economic rights are not claimed as transferred by this repository notice; any transfer must be documented separately in a valid written agreement with the relevant rights holder(s). No public software license is granted by this repository notice.
