@@ -1,55 +1,55 @@
 # Our Little Story ❤️
 
-A gentle coffee-invitation page, rebuilt from the supplied Love Quiz project.
+A gentle coffee-invitation page with ten coffee-themed questions.
 
-## Visitor flow
+## Visitor flow and privacy
 
-1. The visitor enters their name.
-2. A separate personalized welcome screen opens.
-3. Pressing **Boshlaymiz** starts the ten-question flow and attempts to play the supplied YouTube track quietly in the background.
-4. Ten questions appear one at a time. Every question is about coffee, cafés, the atmosphere, or planning a coffee meeting.
-5. A separate invitation screen asks how the visitor would prefer to arrange a coffee meeting. It has no forced yes/no buttons; the visitor can suggest a time, plan the place together, or reply later.
-6. On the static page, answers are shared through Telegram and the visitor chooses Otabek's chat. With the FastAPI backend configured, answers are delivered automatically to the administrator chat.
+1. The visitor enters their name and explicitly agrees to share their answers and technical visit information.
+2. A personalized welcome screen opens.
+3. The supplied YouTube track plays softly in the background after the visitor starts the quiz (or uses the visible fallback music button).
+4. Ten coffee-themed questions appear one by one.
+5. A separate coffee invitation lets the visitor suggest a suitable day, plan the place/time together, or reply later.
 
-## Music
+Before agreeing, the visitor is told what is collected:
+- visit, name-entry, quiz-start and submission timestamps;
+- elapsed visit and quiz durations, measured by the browser;
+- device category, browser-reported model when available, OS/platform, browser, screen size and timezone;
+- IP address as seen through the hosting proxy when the FastAPI backend receives the submission.
 
-The background track is embedded from the supplied YouTube URL (video ID: `aLTGgqrSoKk`). The video itself is kept out of sight and the player volume is set to 13%. A browser may block background playback; in that case a small manual music button appears. Music starts from the visitor's click on **Boshlaymiz**.
+Exact phone model is not always exposed by browsers. For example, iOS browsers commonly hide the exact iPhone model; the report then says the model was not provided. The browser user-agent string is included as supporting technical detail.
 
-## Static preview
+The IP address is derived server-side, not from a browser-supplied JSON field. The \`X-Forwarded-For\` value is meaningful only behind a trusted hosting proxy that sets or overwrites this header; verify the host's proxy configuration before relying on it.
 
-The root `index.html` is the public static page. Its last step opens Telegram's share panel; the visitor chooses Otabek's chat and presses Send.
+## Static GitHub Pages version
 
-Preview:
-https://raw.githack.com/bektoshev2005-cell/our-love-story-/main/index.html
+The public static page is:
+https://bektoshev2005-cell.github.io/our-love-story-/
 
-raw.githack may show a one-time "Open the page" confirmation before displaying the HTML page.
+GitHub Pages cannot run FastAPI or read the visitor's IP address. The static page puts the consented browser/device/time details into a Telegram share message; the visitor still has to choose Otabek's chat and press Send. Its report explicitly labels IP as unavailable on static hosting.
 
-## FastAPI backend
+## Automatic Telegram delivery
 
-The `templates/index.html` page uses the same ten-question flow but posts the results to `POST /api/answers`. The backend sends ten answers plus the separate invitation response to the Telegram chat configured for the bot.
+The FastAPI version in \`templates/index.html\` sends a formatted report through the Telegram bot. It includes the server-observed IP, timestamps, duration, device/browser data and all answers.
 
-### Run locally on Windows
+To use automatic delivery, deploy the Python app to a Python-capable host and configure private environment variables:
+- \`BOT_TOKEN\`: Telegram bot token. Never commit this value to GitHub or place it in browser JavaScript.
+- \`ADMIN_CHAT_ID\`: your private Telegram chat ID.
 
-1. Install Python 3.11 or newer.
-2. Copy `.env.example` to `.env`.
-3. Put a fresh Telegram bot token in `BOT_TOKEN`. Never expose it in HTML, JavaScript, or GitHub.
-4. Set `ADMIN_CHAT_ID` to your private Telegram chat ID (recommended). If empty, the first chat sending `/start` after the server starts becomes the recipient.
-5. In the project folder run:
+Open the bot and send \`/start\` after deployment. A configured \`ADMIN_CHAT_ID\` is recommended.
 
-   ```powershell
-   py -m venv .venv
-   .\.venv\Scripts\Activate.ps1
-   python -m pip install -r requirements.txt
-   python -m uvicorn app:app --host 0.0.0.0 --port 8000
-   ```
+The FastAPI backend is not the same as the GitHub Pages static site. Until a Python backend is deployed and connected, the public GitHub Pages URL continues to use manual Telegram sharing.
 
-6. Open `http://127.0.0.1:8000`.
-7. Open the bot in Telegram and send `/start`.
+## Local run
 
-## Deployment
+\`\`\`powershell
+py -m venv .venv
+.\\.venv\\Scripts\\Activate.ps1
+python -m pip install -r requirements.txt
+python -m uvicorn app:app --host 0.0.0.0 --port 8000
+\`\`\`
 
-Automatic Telegram delivery requires a Python-capable host with `BOT_TOKEN` and `ADMIN_CHAT_ID` configured as private environment variables. Static hosting only supports manual Telegram sharing.
+The \`.env\` file must contain \`BOT_TOKEN\` and \`ADMIN_CHAT_ID\`.
 
 ## Attribution
 
-The initial project archive was supplied for modification. Otabek Bektoshev is identified as maintainer of this rebuilt version. Any transfer of exclusive economic rights must be documented in a separate written agreement signed by the relevant rights holder(s).
+The initial project archive was supplied for modification. Otabek Bektoshev is identified as maintainer of this rebuilt version.
