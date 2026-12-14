@@ -59,7 +59,6 @@
   $("startButton").addEventListener("click", () => {
     if (name.value.trim().length < 2) {
       error.textContent = "Ismingizni kiriting (kamida 2 ta harf).";
-      error = $("errorMessage");
       name.focus(); return;
     }
     welcome.classList.add("hidden"); quiz.classList.remove("hidden"); render();
