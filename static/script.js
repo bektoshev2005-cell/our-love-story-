@@ -34,12 +34,9 @@ let youtubePlayer = null;
 let youtubeReady = false;
 let musicRequested = false;
 
-$("consentText").textContent = state.delivery === "backend"
-  ? "Javoblarim, qurilma/brauzer ma’lumotlari, vaqt ko‘rsatkichlari va IP manzilim yuborilishiga roziman."
-  : "Javoblarim, qurilma/brauzer ma’lumotlari va vaqt ko‘rsatkichlari yuborilishiga roziman.";
-$("ipDisclosure").textContent = state.delivery === "backend"
-  ? "Ushbu versiyada IP manzilingiz server tomonidan ham qayd etiladi. Telefonning aniq modeli faqat brauzer taqdim etsa ko‘rsatiladi."
-  : "Bu GitHub Pages statik sahifasi: qurilma va vaqt ma’lumotlari xabarga qo‘shiladi, lekin IP manzil bu sahifada olinmaydi. Telefon modeli brauzer taqdim etsa ko‘rsatiladi.";
+$("submissionNotice").textContent = state.delivery === "backend"
+  ? "Hisobotga javoblaringiz, qurilma/brauzer va vaqt ma’lumotlari hamda server aniqlaydigan IP manzil qo‘shilib, Otabekka yuboriladi."
+  : "Javoblaringiz, qurilma/brauzer va vaqt ma’lumotlari Telegram xabariga qo‘shiladi. IP manzil GitHub Pages orqali olinmaydi; yuborishdan oldin xabarni ko‘rasiz.";
 
 function showScreen(id) {
   screens.forEach(key => {
@@ -146,7 +143,6 @@ $("nameForm").addEventListener("submit",event=>{
   event.preventDefault();
   const value=nameInput.value.trim();
   if(value.length<2){$("nameError").textContent="Ismingizni kiriting (kamida 2 ta belgi).";nameInput.focus();return;}
-  if(!$("privacyConsent").checked){$("nameError").textContent="Davom etishdan oldin ma’lumotlar yuborilishiga rozilik belgilang.";return;}
   state.name=value;state.nameEnteredAt=new Date().toISOString();
   $("welcomeTitle").textContent="Salom, "+value+"! ♡";$("nameError").textContent="";
   showScreen("welcomeScreen");
@@ -241,7 +237,7 @@ sendButton.addEventListener("click",async()=>{
     }
     const response=await fetch("/api/answers",{
       method:"POST",headers:{"Content-Type":"application/json","Accept":"application/json"},
-      body:JSON.stringify({name:state.name,answers,consent:$("privacyConsent").checked,metadata})
+      body:JSON.stringify({name:state.name,answers,metadata})
     });
     const result=await response.json().catch(()=>({}));
     if(!response.ok)throw new Error(result.detail||"Javoblarni yuborib bo‘lmadi.");
