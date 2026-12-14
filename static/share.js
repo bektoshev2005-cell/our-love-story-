@@ -25,6 +25,7 @@ window.onYouTubeIframeAPIReady=()=>{
  onStateChange:event=>{if(!window.YT)return;if(event.data===YT.PlayerState.PLAYING){$("musicStatus").textContent="Qo‘shiq mayin yangramoqda ♡";$("musicButton").textContent="♫ Musiqani to‘xtatish"}else if(event.data===YT.PlayerState.PAUSED||event.data===YT.PlayerState.ENDED){$("musicStatus").textContent="Musiqani davom ettirish mumkin";$("musicButton").textContent="♫ Musiqani yoqish"}}
  }});
 };
+if(window.YT&&window.YT.Player)window.onYouTubeIframeAPIReady();
 $("musicButton").addEventListener("click",()=>{
  if(!youtubeReady||!youtubePlayer){$("musicStatus").textContent="Musiqa yuklanmoqda. Birozdan keyin yana bosing.";return}
  if(youtubePlayer.getPlayerState()===YT.PlayerState.PLAYING)youtubePlayer.pauseVideo();
@@ -36,7 +37,7 @@ $("nameForm").addEventListener("submit",event=>{
  state.name=value;$("welcomeTitle").textContent=`Salom, ${value}! ♡`;$("nameError").textContent="";
  showScreen("welcomeScreen");
 });
-$("beginQuizButton").addEventListener("click",()=>{showScreen("quizScreen");renderQuestion()});
+$("beginQuizButton").addEventListener("click",()=>{const card=document.querySelector(".main-card");card.insertBefore($("musicWidget"),$("nameScreen"));showScreen("quizScreen");renderQuestion()});
 function renderQuestion(){
  const q=questions[state.index];$("stepLabel").textContent=`${state.index+1} / 10`;$("stepCaption").textContent=q.caption;
  $("progressBar").style.width=`${(state.index+1)/questions.length*100}%`;$("questionEmoji").textContent=q.emoji;$("questionText").textContent=q.text;
@@ -79,5 +80,5 @@ sendButton.addEventListener("click",async()=>{
   showDone("Javoblaringiz Otabekka yetib bordi. Kuningiz chiroyli o‘tsin! ❤️");
  }catch(error){$("coffeeError").textContent=error.message;sendButton.disabled=false;sendButton.textContent="Qayta yuborish ♥"}
 });
-$("restartButton").addEventListener("click",()=>{state.index=0;state.answers=Array(questions.length).fill("");state.coffeeChoice="";$("coffeeOptions").querySelectorAll("[data-choice]").forEach(item=>item.classList.remove("selected"));sendButton.disabled=true;sendButton.textContent="Javobni yuborish ♥";showScreen("nameScreen")});
+$("restartButton").addEventListener("click",()=>{state.index=0;state.answers=Array(questions.length).fill("");state.coffeeChoice="";$("coffeeOptions").querySelectorAll("[data-choice]").forEach(item=>item.classList.remove("selected"));$("welcomeScreen").insertBefore($("musicWidget"),$("beginQuizButton"));$("musicWidget").classList.add("hidden");sendButton.disabled=true;sendButton.textContent="Javobni yuborish ♥";showScreen("nameScreen")});
 })();
