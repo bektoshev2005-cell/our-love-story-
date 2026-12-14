@@ -30,7 +30,7 @@ poll_task: Optional[asyncio.Task] = None
 
 class AnswerData(BaseModel):
     name: str = Field(min_length=1, max_length=80)
-    answers: list[str] = Field(min_length=4, max_length=4)
+    answers: list[str] = Field(min_length=11, max_length=11)
 
     @field_validator("name")
     @classmethod
