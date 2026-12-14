@@ -21,10 +21,14 @@ def sample_metadata():
 
 
 def sample_payload():
+    answers = [f"Question {i}\nJavob: Option {i}" for i in range(1, 10)]
+    answers.append(
+        "Kofe uchrashuvini qanday kelishib olganimiz ma’qul?\nJavob: Qulay vaqtimni o‘zim aytaman"
+    )
+    answers.append("Kofe uchrashuvi haqidagi javob: Qulay kunimni o‘zim aytaman ☕")
     return {
         "name": "Sayyora",
-        "answers": [f"Question {i}\\nJavob: Option {i}" for i in range(1, 11)]
-        + ["Kofe uchrashuvi haqidagi javob: Qulay kunimni o‘zim aytaman ☕"],
+        "answers": answers,
         "consent": True,
         "metadata": sample_metadata(),
     }
