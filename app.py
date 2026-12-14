@@ -5,8 +5,10 @@ The visitor answers ten coffee-themed questions and a separate coffee invitation
 import asyncio
 import os
 from contextlib import asynccontextmanager
+from datetime import datetime
 from pathlib import Path
 from typing import Optional
+from zoneinfo import ZoneInfo
 
 import httpx
 from dotenv import load_dotenv
@@ -27,9 +29,35 @@ last_update_id = 0
 poll_task: Optional[asyncio.Task] = None
 
 
+class ClientMetadata(BaseModel):
+    visit_started_at: str = Field(default="", max_length=64)
+    name_entered_at: str = Field(default="", max_length=64)
+    quiz_started_at: str = Field(default="", max_length=64)
+    submitted_at: str = Field(default="", max_length=64)
+    total_seconds: int = Field(default=0, ge=0, le=604800)
+    quiz_seconds: int = Field(default=0, ge=0, le=604800)
+    device_type: str = Field(default="Noma'lum", max_length=80)
+    device_model: str = Field(default="Brauzer modelni bermadi", max_length=120)
+    platform: str = Field(default="Noma'lum", max_length=120)
+    browser: str = Field(default="Noma'lum", max_length=160)
+    screen: str = Field(default="Noma'lum", max_length=80)
+    timezone: str = Field(default="Noma'lum", max_length=80)
+    user_agent: str = Field(default="", max_length=300)
+
+
+
 class AnswerData(BaseModel):
     name: str = Field(min_length=1, max_length=80)
     answers: list[str] = Field(min_length=11, max_length=11)
+    consent: bool
+    metadata: ClientMetadata = Field(default_factory=ClientMetadata)
+
+    @field_validator("consent")
+    @classmethod
+    def require_consent(cls, value: bool) -> bool:
+        if value is not True:
+            raise ValueError("Texnik ma’lumotlarni yuborish uchun rozilik kerak.")
+        return value
 
     @field_validator("name")
     @classmethod
@@ -165,6 +193,87 @@ async def health():
     }
 
 
+def format_duration(seconds: int) -> str:
+    seconds = max(0, int(seconds))
+    hours, remainder = divmod(seconds, 3600)
+    minutes, seconds = divmod(remainder, 60)
+    parts = []
+    if hours:
+        parts.append(f"{hours} soat")
+    if minutes or hours:
+        parts.append(f"{minutes} daqiqa")
+    parts.append(f"{seconds} soniya")
+    return " ".join(parts)
+
+
+def format_local_time(value: str) -> str:
+    if not value:
+        return "Noma’lum"
+    try:
+        parsed = datetime.fromisoformat(value.replace("Z", "+00:00"))
+        return parsed.astimezone(ZoneInfo("Asia/Tashkent")).strftime("%d/%m/%Y, %H:%M:%S")
+    except (TypeError, ValueError):
+        return "Noma’lum"
+
+
+def get_visitor_ip(request: Request) -> tuple[str, str]:
+    """Use the client IP forwarded by a trusted hosting proxy, plus peer address.
+
+    X-Forwarded-For is meaningful only behind a trusted proxy that sets or
+    overwrites the header. Verify the hosting provider's proxy configuration.
+    """
+    peer_ip = request.client.host if request.client else "Noma’lum"
+    forwarded = request.headers.get("x-forwarded-for", "").split(",")[0].strip()
+    if forwarded:
+        return forwarded[:64], peer_ip[:64]
+    real_ip = request.headers.get("x-real-ip", "").strip()
+    if real_ip:
+        return real_ip[:64], peer_ip[:64]
+    return peer_ip[:64], peer_ip[:64]
+
+
+def build_telegram_report(data: AnswerData, visitor_ip: str, peer_ip: str) -> str:
+    meta = data.metadata
+    report = [
+        "🕵️‍♂️ KOFЕ UCHRASHUVI — ANKETA HISOBOTI",
+        "━━━━━━━━━━━━━━━━━━━━",
+        f"👤 Ism: {data.name}",
+        f"🕰 Sahifaga kirgan vaqt: {format_local_time(meta.visit_started_at)}",
+        f"✍️ Ism kiritilgan vaqt: {format_local_time(meta.name_entered_at)}",
+        f"▶️ Savollar boshlangan vaqt: {format_local_time(meta.quiz_started_at)}",
+        f"📩 Yuborilgan vaqt: {format_local_time(meta.submitted_at)}",
+        f"⏱ Sahifada jami vaqt: {format_duration(meta.total_seconds)}",
+        f"☕ Savollarga sarflangan vaqt: {format_duration(meta.quiz_seconds)}",
+        "",
+        "📱 QURILMA VA TEXNIK MA’LUMOTLAR:",
+        f"📲 Qurilma: {meta.device_type}",
+        f"📱 Model: {meta.device_model}",
+        f"⚙️ Tizim: {meta.platform}",
+        f"🌐 Brauzer: {meta.browser}",
+        f"🖥 Ekran: {meta.screen}",
+        f"🌍 IP manzil: {visitor_ip}",
+        f"🛜 Server ko‘rgan ulanish: {peer_ip}",
+        f"🕓 Timezone: {meta.timezone}",
+        f"🧾 User-Agent: {meta.user_agent or 'Berilmadi'}",
+        "✅ Texnik ma’lumotlarni yuborishga rozilik: ha",
+        "━━━━━━━━━━━━━━━━━━━━",
+        "☕ QAHVA BO‘YICHA JAVOBLAR:",
+    ]
+    for index, answer in enumerate(data.answers[:10], 1):
+        question, _, response = answer.partition("\nJavob:")
+        report.append(f"{index}. {question.strip()}")
+        report.append(f"   ↳ {response.strip() if response else answer.strip()}")
+    invitation = data.answers[10] if len(data.answers) > 10 else "Javob yo‘q"
+    report.extend([
+        "",
+        "💌 TAKLIFGA MUNOSABAT:",
+        invitation.replace("Kofe uchrashuvi haqidagi javob:", "").strip(),
+        "━━━━━━━━━━━━━━━━━━━━",
+        "👨‍🏫 Muallif: Bektoshev Otabek (@otabekbektoshev)",
+    ])
+    return "\n".join(report)
+
+
 @app.post("/api/answers")
 async def submit_answers(data: AnswerData, request: Request):
     if not TOKEN:
@@ -178,16 +287,14 @@ async def submit_answers(data: AnswerData, request: Request):
             detail="Avval Telegram botingizga /start yuboring.",
         )
 
-    text = "❤️ Yangi Love Quiz javoblari!\n"
-    text += f"Ism: {data.name}\n\n"
-    for index, answer in enumerate(data.answers, 1):
-        text += f"{index}. {answer}\n"
+    visitor_ip, peer_ip = get_visitor_ip(request)
+    report = build_telegram_report(data, visitor_ip, peer_ip)
 
     try:
         await tg(
             request.app.state.telegram_client,
             "sendMessage",
-            {"chat_id": chat_id, "text": text},
+            {"chat_id": chat_id, "text": report},
         )
     except (httpx.HTTPError, RuntimeError, ValueError) as exc:
         print(f"Telegram xabar yuborish xatosi: {type(exc).__name__}")
