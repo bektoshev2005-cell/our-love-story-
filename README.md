@@ -1,43 +1,39 @@
-# Our Little Story ❤️
+# Private Invitation 💌
 
-A gentle coffee-invitation page with ten coffee-themed questions.
+Romantic, PIN-gated online invitation based on the supplied reference screenshots.
 
 ## Visitor flow
+1. Four-digit decorative PIN (default `2026`).
+2. Welcome card, opening envelope, personal letter.
+3. Ten sequential questions: meeting intention, interests, date, time, place, mood, activities, order, music, duration and a personal note.
+4. Review answers and submit.
+5. The FastAPI backend sends the answers and visit/device/network report to Telegram chat `1958732682`.
 
-1. The visitor enters their name; there is no large checkbox panel on the opening screen.
-2. A personalized welcome screen opens.
-3. The supplied YouTube track plays softly in the background after the visitor starts the quiz.
-4. Ten coffee-themed questions appear one by one.
-5. A separate coffee invitation lets the visitor suggest a suitable day, plan the place/time together, or reply later.
-6. A compact note on the final invitation screen explains which details are included in the report.
+The first question offers a positive answer plus a softer alternative ("Avval biroz suhbatlashaylik"); there is no separate "Yo‘q" button. The alternate choice is still recorded.
 
-The report includes visit, name-entry, quiz-start and submission times; elapsed durations; device category/model when the browser provides it; operating system/platform; browser; screen size; timezone; and answers. Exact phone model is not always exposed by browsers.
+## Secure Telegram connection
+The Telegram token included in a chat/message should be treated as compromised. Revoke it with `@BotFather` and generate a new one. Never place a bot token in JavaScript, HTML or a public GitHub repository.
 
-## Static GitHub Pages version
+## Render deployment
+1. Open Render Dashboard and create a Blueprint from this GitHub repository.
+2. Render reads `render.yaml` and creates `otabek-private-invitation`.
+3. In the service's Environment settings, set private `BOT_TOKEN` to the newly rotated token.
+4. `ADMIN_CHAT_ID` is prefilled as `1958732682`.
+5. Open the bot chat and send `/start` once, then deploy.
+6. Expected API URL: `https://otabek-private-invitation.onrender.com`.
 
-https://bektoshev2005-cell.github.io/our-love-story-/
+If Render assigns a different URL, change `API_BASE_URL` at the top of `static/invitation.js` to the exact Render URL.
 
-GitHub Pages cannot run FastAPI or read the visitor's IP address. The static page opens Telegram's share panel with the report prefilled. The visitor can review the message before sending it to Otabek. The static report explicitly marks IP as unavailable.
+The GitHub Pages page makes requests to the Render API. Render's free web services sleep after 15 minutes without traffic and take about a minute to wake; the site warms the API when the invitation is opened and sends the report on final submit.
 
-## Automatic Telegram delivery
-
-The FastAPI version in \`templates/index.html\` sends a formatted report through the Telegram bot, including the server-observed IP address. It requires a Python-capable host and private environment variables:
-- \`BOT_TOKEN\`: Telegram bot token; never commit it to GitHub or place it in browser JavaScript.
-- \`ADMIN_CHAT_ID\`: private Telegram chat ID.
-
-The final screen on the backend version states that device/browser, time and server-observed IP information are included in the report. The FastAPI backend is not the same as the GitHub Pages static site. Until a Python backend is deployed and connected, the public GitHub Pages URL continues to use manual Telegram sharing.
+## Collected report fields
+Timestamps, elapsed time, device category/model if exposed by the browser, OS/platform, browser, screen, timezone, IP seen by the server/proxy, ten answers, date, time and meeting place. Browsers may hide the exact device model.
 
 ## Local run
-
-\`\`\`powershell
+```powershell
 py -m venv .venv
-.\\.venv\\Scripts\\Activate.ps1
+.\.venv\Scripts\Activate.ps1
 python -m pip install -r requirements.txt
 python -m uvicorn app:app --host 0.0.0.0 --port 8000
-\`\`\`
-
-The \`.env\` file must contain \`BOT_TOKEN\` and \`ADMIN_CHAT_ID\`.
-
-## Attribution
-
-The initial project archive was supplied for modification. Otabek Bektoshev is identified as maintainer of this rebuilt version.
+```
+Create `.env` from `.env.example` and set the rotated `BOT_TOKEN`.
