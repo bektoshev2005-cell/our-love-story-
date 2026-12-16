@@ -11,11 +11,11 @@ const questions=[
  {title:"Qanday uchrashuv senga yoqadi?",hint:"Kayfiyatingga mosini tanla.",kind:"choice",options:["☕ Qahva va samimiy suhbat","🌿 Ochiq havoda sayr","🍰 Shirinlik va suhbat","🎬 Kino yoki boshqa reja"]},
  {title:"Qachon va qayerda uchrashamiz?",hint:"Senga qulay kun, vaqt va joyni belgilab qo‘y.",kind:"meeting"},
  {title:"Yana biror gap aytmoqchimisan?",hint:"Xohlasang, istaging yoki taklifingni yoz.",kind:"note"}
-
+];
 function show(id,step){screens.forEach(s=>byId(s).classList.toggle("active",s===id));progress.forEach((p,i)=>p.classList.toggle("done",i<step));window.scrollTo({top:0,behavior:"smooth"});}
 async function getSession(){try{const r=await fetch(API+"/api/session",{method:"POST",headers:{"Accept":"application/json"}});const d=await r.json().catch(()=>({}));if(!r.ok)throw Error(d.detail||"Server bilan ulanishda xatolik.");state.token=d.session_token;return state.token;}catch(_){return "";}}
 getSession();
-byId("welcomeNext").addEventListener("click",()=>show("letterScreen",1));
+byId("welcomeNext").addEventListener("click",()=>{playMusic();show("letterScreen",1);},{once:true});
 byId("letterNext").addEventListener("click",()=>{state.step=0;renderQuestion();});
 function renderQuestion(){const q=questions[state.step],box=byId("questionContent");byId("stepCount").textContent=String(state.step+1).padStart(2,"0")+" / 07";byId("questionEyebrow").textContent=["BIRINCHI SAVOL","IKKINCHI SAVOL","UCHINCHI SAVOL","TO‘RTINCHI SAVOL","BESHINCHI SAVOL","UCHRASHUV REJASI","OXIRGI SAVOL"][state.step];byId("questionTitle").textContent=q.title;byId("questionHint").textContent=q.hint;byId("questionError").textContent="";box.replaceChildren();
 if(q.kind==="choice"){const list=document.createElement("div");list.className="option-list";q.options.forEach(option=>{const b=document.createElement("button");b.type="button";b.className="option"+(state.answers[state.step]===option?" selected":"");b.textContent=option;b.addEventListener("click",()=>{state.answers[state.step]=option;list.querySelectorAll(".option").forEach(x=>x.classList.toggle("selected",x===b));byId("questionError").textContent="";});list.append(b);});box.append(list);}
