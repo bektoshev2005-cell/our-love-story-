@@ -24,7 +24,7 @@ submission_log: dict[str, list[float]] = {}
 
 
 class InvitationSubmission(BaseModel):
-    answers: list[str] = Field(min_length=7, max_length=7)
+    answers: list[str] = Field(min_length=4, max_length=4)
     meeting_date: str = Field(min_length=1, max_length=20)
     meeting_time: str = Field(min_length=1, max_length=10)
     meeting_place: str = Field(min_length=1, max_length=180)
@@ -107,9 +107,6 @@ async def create_session():
 def make_report(data: InvitationSubmission) -> str:
     labels = [
         "Taklifga javob",
-        "Otabek sizni xafa qilgan paytlar bo‘lganmi?",
-        "Agar xafa qilgan bo‘lsa, uzr so‘raganmi?",
-        "Otabekning mehrini his qilasizmi?",
         "Yoqtirgan uchrashuv turi",
         "Uchrashuv rejasi",
         "Qo‘shimcha fikr",
