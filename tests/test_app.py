@@ -4,7 +4,15 @@ import app as app_module
 
 def payload():
     return {
-        "answers": ["Ha, mamnuniyat bilan", "Qahva va suhbat", "2026-12-20 • 17:30 • Magic City", "Qo‘shimcha fikr yo‘q."],
+        "answers": [
+            "Ha, mamnuniyat bilan",
+            "Yo‘q, xafa qilmagan 💗",
+            "Bunday holat bo‘lmagan",
+            "Ha, albatta ❤️",
+            "Qahva va suhbat",
+            "2026-12-20 • 17:30 • Magic City",
+            "Qo‘shimcha fikr yo‘q.",
+        ],
         "meeting_date": "2026-12-20",
         "meeting_time": "17:30",
         "meeting_place": "Magic City",
@@ -22,10 +30,11 @@ def test_home_opens_without_pin_screen():
     assert "pinScreen" not in response.text
 
 
-def test_frontend_uses_one_host_and_four_questions():
+def test_frontend_uses_one_host_and_seven_questions():
     from pathlib import Path
     script = (Path(app_module.BASE_DIR) / "static" / "invitation.js").read_text()
-    assert script.count("{title:") == 4
+    assert script.count("{title:") == 7
+    assert 'SONG="SgRiYRjBPJI"' in script
     assert 'const API=""' in script
     assert "/api/session" in script and "/api/answers" in script
     assert "BOT_TOKEN" not in script and "1958732682" not in script
@@ -41,9 +50,9 @@ def test_report_contains_answers_and_meeting():
     assert "Qo‘shimcha fikr yo‘q." in report
 
 
-def test_submission_requires_four_answers():
+def test_submission_requires_seven_answers():
     bad = payload()
-    bad["answers"] = bad["answers"][:3]
+    bad["answers"] = bad["answers"][:6]
     with TestClient(app_module.app) as client:
         response = client.post("/api/answers", json=bad)
     assert response.status_code == 422
